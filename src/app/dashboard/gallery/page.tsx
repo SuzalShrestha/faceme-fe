@@ -1,4 +1,5 @@
 "use client";
+/* eslint-disable @next/next/no-img-element */
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -108,9 +109,9 @@ export default function GalleryPage() {
             <div key={cluster.id}>
               <Link href={`/dashboard/gallery/${cluster.id}`}>
                 <Card className="group relative overflow-hidden rounded-xl border-0 p-0 aspect-square bg-zinc-900 transition-all duration-200 hover:ring-2 hover:ring-primary hover:ring-offset-2 hover:ring-offset-background cursor-pointer">
-                  {cluster.representative_crop ? (
+                  {cluster.representative_url ? (
                     <img
-                      src={`http://localhost:8000/static/faces/${cluster.representative_crop}`}
+                      src={cluster.representative_url}
                       alt={cluster.label ?? "Unknown person"}
                       className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                       loading="lazy"

@@ -10,10 +10,12 @@ import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { DropZone } from "@/components/dropzone";
 import {
-  uploadImages,
+  completeUploads,
+  initiateUploads,
   importDrive,
-  startPipeline,
   getJobStatus,
+  startPipeline,
+  uploadToTarget,
 } from "@/lib/api";
 import {
   Upload,
@@ -80,7 +82,7 @@ export default function UploadPage() {
 
     setError("");
     abortRef.current = false;
-    let allImageIds: number[] = [];
+    const allImageIds: number[] = [];
 
     try {
       setStage("uploading");
@@ -88,7 +90,13 @@ export default function UploadPage() {
       setStatus("Uploading images...");
 
       if (files.length) {
-        const res = await uploadImages(files);
+        const targets = await initiateUploads(files);
+        await Promise.all(
+          targets.map((target, index) => uploadToTarget(files[index], target))
+        );
+        setProgress(35);
+        setStatus("Finalizing uploads...");
+        const res = await completeUploads(targets);
         allImageIds.push(...res.image_ids);
       }
 
@@ -212,7 +220,7 @@ export default function UploadPage() {
                 className="bg-background/50 border-border/50"
               />
               <p className="text-xs text-muted-foreground">
-                Make sure the folder is shared with "Anyone with the link".
+                Make sure the folder is shared with &ldquo;Anyone with the link&rdquo;.
               </p>
             </div>
           </CardContent>

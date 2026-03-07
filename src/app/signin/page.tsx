@@ -13,7 +13,7 @@ import { Eye, EyeOff, ArrowLeft, Scan } from "lucide-react";
 
 export default function SignInPage() {
   const router = useRouter();
-  const { setUser, refreshUser } = useAuth();
+  const { refreshUser } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -25,8 +25,7 @@ export default function SignInPage() {
     setError("");
     setLoading(true);
     try {
-      const res = await login(email, password);
-      localStorage.setItem("faceme_token", res.access_token);
+      await login(email, password);
       await refreshUser();
       router.push("/dashboard");
     } catch (err) {

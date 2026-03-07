@@ -1,4 +1,5 @@
 "use client";
+/* eslint-disable @next/next/no-img-element */
 
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
@@ -21,8 +22,6 @@ import {
   renameCluster,
   type ClusterDetail,
 } from "@/lib/api";
-
-const STATIC_BASE = "http://localhost:8000/static";
 
 // Varying aspect ratios for a realistic masonry skeleton
 const SKELETON_ASPECT_RATIOS = [
@@ -51,12 +50,11 @@ export default function ClusterDetailPage() {
 
   useEffect(() => {
     if (!clusterId) return;
-    setLoading(true);
-    setError(false);
     getClusterDetail(clusterId)
       .then((data) => {
         setCluster(data);
         setLabelName(data.label || "");
+        setError(false);
       })
       .catch((err) => {
         console.error("Failed to load cluster:", err);
@@ -207,7 +205,7 @@ export default function ClusterDetailPage() {
             >
               <div className="group relative overflow-hidden rounded-lg">
                 <img
-                  src={`${STATIC_BASE}/uploads/${image.filename}`}
+                  src={image.asset_url}
                   alt={image.original_name}
                   className="w-full h-auto block"
                   loading="lazy"

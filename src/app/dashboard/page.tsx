@@ -1,4 +1,5 @@
 "use client";
+/* eslint-disable @next/next/no-img-element */
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -95,7 +96,7 @@ export default function DashboardPage() {
       <div className="flex flex-col gap-2">
         <h1 className="text-3xl font-bold tracking-tight">Overview</h1>
         <p className="text-muted-foreground">
-          Welcome back. Here's what's happening with your photos.
+          Welcome back. Here&apos;s what&apos;s happening with your photos.
         </p>
       </div>
 
@@ -168,10 +169,10 @@ export default function DashboardPage() {
               <Link key={cluster.id} href={`/dashboard/gallery/${cluster.id}`}>
                 <Card className="overflow-hidden border-border/50 bg-card/50 hover:bg-card/80 transition-colors cursor-pointer h-full">
                   <div className="aspect-square relative bg-muted">
-                    {cluster.representative_crop ? (
+                    {cluster.representative_url ? (
                       <img 
-                        src={`/static/faces/${cluster.representative_crop}`} 
-                        alt={cluster.label}
+                        src={cluster.representative_url}
+                        alt={cluster.label ?? "Unknown person"}
                         className="object-cover w-full h-full"
                       />
                     ) : (

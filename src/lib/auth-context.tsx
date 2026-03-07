@@ -4,12 +4,17 @@ import {
   createContext,
   useContext,
   useEffect,
-  useState,
   useCallback,
+  useState,
   type ReactNode,
 } from "react";
 import { useRouter, usePathname } from "next/navigation";
-import { getMe, type AuthUser } from "@/lib/api";
+import {
+  getMe,
+  logout as logoutRequest,
+  type AuthUser,
+  UnauthorizedError,
+} from "@/lib/api";
 
 interface AuthContextType {
   user: AuthUser | null;
@@ -40,19 +45,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname();
 
   const refreshUser = useCallback(async () => {
-    const token = localStorage.getItem("faceme_token");
-    if (!token) {
-      setUser(null);
-      setLoading(false);
-      return;
-    }
+    setLoading(true);
     try {
       const me = await getMe();
       setUser(me);
-      localStorage.setItem("faceme_user", JSON.stringify(me));
-    } catch {
-      localStorage.removeItem("faceme_token");
-      localStorage.removeItem("faceme_user");
+    } catch (error) {
+      if (!(error instanceof UnauthorizedError)) {
+        console.error("Failed to refresh session", error);
+      }
       setUser(null);
     } finally {
       setLoading(false);
@@ -70,10 +70,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [loading, user, pathname, router]);
 
   const logout = useCallback(() => {
-    localStorage.removeItem("faceme_token");
-    localStorage.removeItem("faceme_user");
-    setUser(null);
-    router.push("/");
+    void logoutRequest().finally(() => {
+      setUser(null);
+      router.push("/");
+    });
   }, [router]);
 
   return (

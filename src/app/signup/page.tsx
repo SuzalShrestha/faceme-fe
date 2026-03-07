@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/lib/auth-context";
-import { register, login } from "@/lib/api";
+import { register } from "@/lib/api";
 import { Eye, EyeOff, ArrowLeft, Scan } from "lucide-react";
 
 export default function SignUpPage() {
@@ -31,8 +31,6 @@ export default function SignUpPage() {
     setLoading(true);
     try {
       await register(email, name, password);
-      const res = await login(email, password);
-      localStorage.setItem("faceme_token", res.access_token);
       await refreshUser();
       router.push("/dashboard");
     } catch (err) {

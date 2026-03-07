@@ -33,15 +33,6 @@ const fadeUp = {
   },
 };
 
-const fadeIn = {
-  hidden: { opacity: 0, filter: "blur(4px)" },
-  show: {
-    opacity: 1,
-    filter: "blur(0px)",
-    transition: { duration: 0.8, ease: "easeOut" },
-  },
-};
-
 const scaleIn = {
   hidden: { opacity: 0, scale: 0.85 },
   show: {
