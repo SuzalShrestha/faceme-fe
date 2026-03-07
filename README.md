@@ -6,6 +6,7 @@ This is the Vercel-targeted Next.js frontend for Face-Me.
 
 - cookie-backed session bootstrapping
 - relative `/api/*` browser calls
+- Google OAuth kickoff via backend `/api/auth/oauth/google`
 - upload initiate -> upload -> complete orchestration
 - gallery and dashboard views using backend-provided asset URLs
 - Vercel-to-backend proxying through `API_ORIGIN`
