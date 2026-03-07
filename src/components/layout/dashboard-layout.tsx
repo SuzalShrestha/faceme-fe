@@ -7,7 +7,6 @@ import {
   UploadCloud,
   LayoutDashboard,
   Images,
-  Settings,
   Menu,
   LogOut,
   ChevronRight,
@@ -53,11 +52,6 @@ const sidebarNavItems = [
     href: "/dashboard/gallery",
     icon: Images,
   },
-  {
-    title: "Settings",
-    href: "/dashboard/settings",
-    icon: Settings,
-  },
 ]
 
 export default function DashboardLayout({ children }: DashboardLayoutProps) {
@@ -69,9 +63,10 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
     <div className="flex min-h-screen flex-col md:flex-row bg-background">
       {/* Desktop Sidebar */}
       <aside className="hidden w-64 flex-col border-r bg-sidebar md:flex">
-        <div className="flex h-14 items-center border-b px-6 font-bold text-lg tracking-tight">
-          <span className="text-primary mr-2">Face</span>Me
-        </div>
+        <Link href="/dashboard" className="flex h-14 items-center gap-2 border-b px-6 font-bold text-lg tracking-tight">
+          <img src="/face-me-logo.png" alt="Face Me" className="h-8 w-8 rounded-lg object-contain" />
+          <span className="text-primary">Face</span><span>Me</span>
+        </Link>
         <div className="flex-1 overflow-y-auto py-6 px-4">
           <nav className="grid gap-2 text-sm font-medium">
             {sidebarNavItems.map((item, index) => (
@@ -107,13 +102,6 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
             <DropdownMenuContent align="end" className="w-56">
               <DropdownMenuLabel>My Account</DropdownMenuLabel>
               <DropdownMenuSeparator />
-              <DropdownMenuItem asChild>
-                <Link href="/dashboard/settings" className="cursor-pointer">
-                  <Settings className="mr-2 h-4 w-4" />
-                  Settings
-                </Link>
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
               <DropdownMenuItem onClick={logout} className="text-destructive cursor-pointer">
                 <LogOut className="mr-2 h-4 w-4" />
                 Log out
@@ -136,7 +124,8 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
             <SheetContent side="left" className="w-72 p-0 flex flex-col">
               <SheetHeader className="border-b p-6">
                 <SheetTitle className="flex items-center gap-2 text-lg font-bold">
-                  <span className="text-primary">Face</span>Me
+                  <img src="/face-me-logo.png" alt="Face Me" className="h-8 w-8 rounded-lg object-contain" />
+                  <span className="text-primary">Face</span><span>Me</span>
                 </SheetTitle>
               </SheetHeader>
               <div className="flex-1 overflow-y-auto py-6 px-4">

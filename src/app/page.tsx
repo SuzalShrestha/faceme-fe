@@ -14,7 +14,6 @@ import {
   Cpu,
   Images,
   ArrowRight,
-  Hexagon,
 } from "lucide-react";
 
 /* ─── Animation presets ─── */
@@ -92,9 +91,15 @@ export default function LandingPage() {
   const isLoggedIn = !loading && !!user;
 
   return (
-    <div className="-mx-4 -mt-8 sm:-mx-6 lg:-mx-8 overflow-x-hidden">
+    <div
+      className="-mx-4 sm:-mx-6 lg:-mx-8 overflow-x-hidden pt-4 sm:pt-6 min-h-screen"
+      style={{
+        background:
+          "radial-gradient(ellipse 80% 60% at 50% 0%, oklch(0.18 0.04 240) 0%, oklch(0.10 0.02 260) 40%, oklch(0.07 0 0) 100%)",
+      }}
+    >
       {/* ═══════════════════════════════ HERO ═══════════════════════════════ */}
-      <section className="relative min-h-[100dvh] flex flex-col">
+      <section className="relative min-h-[calc(100dvh-2rem)] sm:min-h-[calc(100dvh-3rem)] flex flex-col">
         {/* Atmospheric background */}
         <div className="absolute inset-0 -z-10">
           {/* Base gradient */}
@@ -155,17 +160,13 @@ export default function LandingPage() {
           className="relative z-20 flex items-center justify-between px-6 sm:px-10 lg:px-16 py-5"
         >
           <Link href="/" className="flex items-center gap-2.5 group">
-            <div
-              className="relative flex items-center justify-center w-9 h-9 rounded-lg"
-              style={{
-                background:
-                  "linear-gradient(135deg, oklch(0.72 0.17 192) 0%, oklch(0.55 0.20 220) 100%)",
-              }}
-            >
-              <Hexagon className="w-5 h-5 text-white" strokeWidth={2.5} />
-            </div>
+            <img
+              src="/face-me-logo.png"
+              alt="Face Me"
+              className="w-9 h-9 rounded-lg object-contain"
+            />
             <span className="text-lg font-bold tracking-tight text-white">
-              Face-Me
+              Face Me
             </span>
           </Link>
 
@@ -642,17 +643,13 @@ export default function LandingPage() {
         />
         <div className="mx-auto max-w-6xl flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2.5">
-            <div
-              className="flex items-center justify-center w-7 h-7 rounded-md"
-              style={{
-                background:
-                  "linear-gradient(135deg, oklch(0.72 0.17 192) 0%, oklch(0.55 0.20 220) 100%)",
-              }}
-            >
-              <Hexagon className="w-3.5 h-3.5 text-white" strokeWidth={2.5} />
-            </div>
+            <img
+              src="/face-me-logo.png"
+              alt="Face Me"
+              className="w-7 h-7 rounded-md object-contain"
+            />
             <span className="text-sm font-semibold text-white/60">
-              Face-Me
+              Face Me
             </span>
           </div>
           <nav className="flex items-center gap-6 text-xs text-white/30">

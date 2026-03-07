@@ -30,6 +30,9 @@ import {
 
 type Stage = "idle" | "uploading" | "pipeline" | "done" | "error";
 
+/** Set to true when Google Drive import is launched */
+const GOOGLE_DRIVE_ENABLED = false;
+
 function sleep(ms: number) {
   return new Promise((r) => setTimeout(r, ms));
 }
@@ -100,7 +103,7 @@ export default function UploadPage() {
         allImageIds.push(...res.image_ids);
       }
 
-      if (driveUrl.trim()) {
+      if (GOOGLE_DRIVE_ENABLED && driveUrl.trim()) {
         setStatus("Downloading from Google Drive...");
         setProgress(15);
         const res = await importDrive(driveUrl.trim());
@@ -197,9 +200,16 @@ export default function UploadPage() {
         </Card>
 
         {/* Google Drive card */}
-        <Card className="flex flex-col border-border/50 bg-card/50 backdrop-blur-sm">
+        <Card className="flex flex-col border-border/50 bg-card/50 backdrop-blur-sm relative overflow-hidden">
+          {!GOOGLE_DRIVE_ENABLED && (
+            <div className="absolute top-3 right-3">
+              <span className="inline-flex items-center rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 text-xs font-medium text-amber-600 dark:text-amber-400">
+                Coming soon
+              </span>
+            </div>
+          )}
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-lg">
+            <CardTitle className={`flex items-center gap-2 text-lg ${!GOOGLE_DRIVE_ENABLED ? "pr-24" : ""}`}>
               <CloudDownload className="h-5 w-5 text-primary" />
               From Google Drive
             </CardTitle>
@@ -208,15 +218,15 @@ export default function UploadPage() {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="space-y-2">
+            <div className={GOOGLE_DRIVE_ENABLED ? "space-y-2" : "space-y-2 opacity-60 pointer-events-none"}>
               <label className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
                 Folder Link
               </label>
               <Input
                 placeholder="https://drive.google.com/drive/folders/..."
-                value={driveUrl}
-                onChange={(e) => setDriveUrl(e.target.value)}
-                disabled={busy}
+                value={GOOGLE_DRIVE_ENABLED ? driveUrl : ""}
+                onChange={GOOGLE_DRIVE_ENABLED ? (e) => setDriveUrl(e.target.value) : undefined}
+                disabled={busy || !GOOGLE_DRIVE_ENABLED}
                 className="bg-background/50 border-border/50"
               />
               <p className="text-xs text-muted-foreground">
