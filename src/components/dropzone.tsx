@@ -1,8 +1,9 @@
 "use client";
 
 import { useCallback, useState } from "react";
+import { ImagePlus, UploadCloud } from "lucide-react";
+
 import { cn } from "@/lib/utils";
-import { Upload, ImagePlus } from "lucide-react";
 
 interface DropZoneProps {
   onFiles: (files: File[]) => void;
@@ -24,12 +25,12 @@ export function DropZone({ onFiles, disabled }: DropZoneProps) {
       e.preventDefault();
       setDragging(false);
       if (disabled) return;
-      const files = Array.from(e.dataTransfer.files).filter((f) =>
-        ACCEPTED.has(f.type)
+      const files = Array.from(e.dataTransfer.files).filter((file) =>
+        ACCEPTED.has(file.type)
       );
       if (files.length) onFiles(files);
     },
-    [onFiles, disabled]
+    [disabled, onFiles]
   );
 
   const handleChange = useCallback(
@@ -39,7 +40,7 @@ export function DropZone({ onFiles, disabled }: DropZoneProps) {
       if (files.length) onFiles(files);
       e.target.value = "";
     },
-    [onFiles, disabled]
+    [disabled, onFiles]
   );
 
   return (
@@ -51,28 +52,29 @@ export function DropZone({ onFiles, disabled }: DropZoneProps) {
       onDragLeave={() => setDragging(false)}
       onDrop={handleDrop}
       className={cn(
-        "flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed p-10 text-center transition-all duration-200",
-        dragging
-          ? "border-primary bg-primary/5 scale-[1.01]"
-          : "border-border/50 hover:border-primary/40 hover:bg-primary/[0.02]",
-        disabled && "pointer-events-none opacity-50"
+        "surface-muted flex cursor-pointer flex-col items-center justify-center rounded-[28px] border border-dashed border-border/80 px-6 py-10 text-center transition duration-200",
+        dragging && "border-primary bg-primary/8 shadow-[0_24px_48px_-32px_oklch(0.54_0.08_199/0.5)]",
+        disabled && "pointer-events-none opacity-55"
       )}
     >
-      <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
+      <span className="flex size-14 items-center justify-center rounded-[20px] bg-primary/10 text-primary">
         {dragging ? (
-          <Upload className="h-6 w-6 text-primary animate-bounce" />
+          <UploadCloud className="h-6 w-6" />
         ) : (
-          <ImagePlus className="h-6 w-6 text-primary" />
+          <ImagePlus className="h-6 w-6" />
         )}
+      </span>
+      <div className="mt-5 space-y-1.5">
+        <p className="text-base font-semibold tracking-[-0.02em] text-foreground">
+          {dragging ? "Drop images to upload" : "Drag images here or click to upload"}
+        </p>
+        <p className="max-w-md text-sm leading-6 text-muted-foreground">
+          JPG, PNG, and WebP up to 20 MB.
+        </p>
       </div>
-      <p className="text-sm font-medium">
-        {dragging
-          ? "Drop your images here"
-          : "Drag & drop images, or click to browse"}
-      </p>
-      <p className="mt-1.5 text-xs text-muted-foreground">
-        JPG, PNG, WebP — up to 20 MB each
-      </p>
+      <span className="mt-6 rounded-full border border-border/80 bg-background/85 px-4 py-2 text-sm font-medium text-foreground">
+        Select files
+      </span>
       <input
         type="file"
         multiple

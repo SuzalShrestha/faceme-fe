@@ -1,40 +1,40 @@
 "use client";
+
 /* eslint-disable @next/next/no-img-element */
 
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { motion, AnimatePresence } from "framer-motion";
 import {
+  AlertCircle,
   ArrowLeft,
-  Pencil,
   Check,
-  X,
   ImageIcon,
+  Loader2,
+  Pencil,
   Users,
+  X,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
+import { SectionHeader } from "@/components/ui/section-header";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Badge } from "@/components/ui/badge";
+import { StatusBanner } from "@/components/ui/status-banner";
 import {
   getClusterDetail,
   renameCluster,
   type ClusterDetail,
 } from "@/lib/api";
 
-// Varying aspect ratios for a realistic masonry skeleton
 const SKELETON_ASPECT_RATIOS = [
-  "aspect-[3/4]",
-  "aspect-square",
   "aspect-[4/5]",
-  "aspect-[2/3]",
+  "aspect-square",
   "aspect-[3/4]",
   "aspect-[5/4]",
-  "aspect-square",
-  "aspect-[3/5]",
   "aspect-[4/3]",
-  "aspect-[3/4]",
+  "aspect-[3/5]",
 ];
 
 export default function ClusterDetailPage() {
@@ -47,9 +47,12 @@ export default function ClusterDetailPage() {
   const [error, setError] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [labelName, setLabelName] = useState("");
+  const [renamePending, setRenamePending] = useState(false);
+  const [renameError, setRenameError] = useState("");
 
   useEffect(() => {
     if (!clusterId) return;
+
     getClusterDetail(clusterId)
       .then((data) => {
         setCluster(data);
@@ -66,35 +69,52 @@ export default function ClusterDetailPage() {
   }, [clusterId]);
 
   const handleRename = async () => {
-    if (!labelName.trim()) return;
+    const nextLabel = labelName.trim();
+
+    if (!nextLabel) {
+      setRenameError("Enter a name before saving the cluster.");
+      return;
+    }
+
+    setRenamePending(true);
+    setRenameError("");
+
     try {
-      await renameCluster(clusterId, labelName.trim());
-      setCluster((prev) => (prev ? { ...prev, label: labelName.trim() } : prev));
+      await renameCluster(clusterId, nextLabel);
+      setCluster((prev) => (prev ? { ...prev, label: nextLabel } : prev));
       setIsEditing(false);
     } catch (err) {
       console.error("Failed to rename cluster:", err);
+      setRenameError(
+        err instanceof Error ? err.message : "Could not rename this cluster."
+      );
+    } finally {
+      setRenamePending(false);
     }
   };
 
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter") handleRename();
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter") {
+      void handleRename();
+    }
+
     if (e.key === "Escape") {
       setIsEditing(false);
+      setRenameError("");
       setLabelName(cluster?.label || "");
     }
   };
 
   if (loading) {
     return (
-      <div className="space-y-6 p-6">
-        <div className="flex items-center gap-4">
-          <Skeleton className="h-10 w-10 rounded-md" />
-          <Skeleton className="h-10 w-64 rounded-md" />
-        </div>
-        <div className="columns-2 gap-3 sm:columns-3 md:columns-4 lg:columns-5">
-          {Array.from({ length: 10 }).map((_, i) => (
-            <div key={i} className="mb-3 break-inside-avoid">
-              <Skeleton className={`${SKELETON_ASPECT_RATIOS[i % SKELETON_ASPECT_RATIOS.length]} w-full rounded-xl`} />
+      <div className="space-y-8">
+        <Skeleton className="h-72 rounded-[32px]" />
+        <div className="columns-1 gap-4 sm:columns-2 xl:columns-3">
+          {Array.from({ length: 8 }).map((_, index) => (
+            <div key={index} className="mb-4 break-inside-avoid">
+              <Skeleton
+                className={`${SKELETON_ASPECT_RATIOS[index % SKELETON_ASPECT_RATIOS.length]} rounded-[28px]`}
+              />
             </div>
           ))}
         </div>
@@ -104,123 +124,157 @@ export default function ClusterDetailPage() {
 
   if (error || !cluster) {
     return (
-      <div className="flex h-[50vh] flex-col items-center justify-center gap-4">
-        <h2 className="text-xl font-semibold text-muted-foreground">
-          Cluster not found
-        </h2>
-        <Button onClick={() => router.push("/dashboard/gallery")}>
-          Back to Gallery
-        </Button>
-      </div>
+      <EmptyState
+        icon={Users}
+        title="Cluster not found"
+        description="Go back to the gallery and choose another cluster."
+        action={
+          <Button onClick={() => router.push("/dashboard/gallery")}>
+            Back to gallery
+          </Button>
+        }
+      />
     );
   }
 
   return (
-    <div className="min-h-screen space-y-8 p-6">
-      {/* Header */}
-      <motion.div
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between"
-      >
-        <div className="flex items-center gap-4">
-          <Button
-            variant="outline"
-            size="icon"
-            onClick={() => router.push("/dashboard/gallery")}
-            className="shrink-0"
-          >
-            <ArrowLeft className="h-4 w-4" />
-          </Button>
+    <div className="space-y-8">
+      <Card className="surface-panel overflow-hidden p-0">
+        <CardContent className="grid gap-8 p-6 xl:grid-cols-[0.92fr_1.08fr] xl:p-8">
+          <div className="space-y-6">
+            <Button
+              variant="outline"
+              onClick={() => router.push("/dashboard/gallery")}
+              className="w-fit"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              Back to gallery
+            </Button>
 
-          <div className="flex items-center gap-3">
-            {isEditing ? (
-              <div className="flex items-center gap-2">
-                <Input
-                  value={labelName}
-                  onChange={(e) => setLabelName(e.target.value)}
-                  onKeyDown={handleKeyDown}
-                  className="h-9 w-64"
-                  autoFocus
-                  placeholder="Enter name..."
-                />
-                <Button size="icon" className="h-9 w-9" onClick={handleRename}>
-                  <Check className="h-4 w-4" />
-                </Button>
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  className="h-9 w-9"
-                  onClick={() => {
-                    setIsEditing(false);
-                    setLabelName(cluster.label || "");
-                  }}
-                >
-                  <X className="h-4 w-4" />
-                </Button>
-              </div>
+            <div className="space-y-4">
+              {isEditing ? (
+                <div className="space-y-3">
+                  <div className="flex flex-col gap-3 sm:flex-row">
+                    <Input
+                      value={labelName}
+                      onChange={(e) => setLabelName(e.target.value)}
+                      onKeyDown={handleKeyDown}
+                      placeholder="Enter a name"
+                      autoFocus
+                    />
+                    <div className="flex gap-2">
+                      <Button
+                        onClick={() => void handleRename()}
+                        disabled={renamePending}
+                      >
+                        {renamePending ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                          <Check className="h-4 w-4" />
+                        )}
+                        Save
+                      </Button>
+                      <Button
+                        variant="outline"
+                        onClick={() => {
+                          setIsEditing(false);
+                          setRenameError("");
+                          setLabelName(cluster.label || "");
+                        }}
+                      >
+                        <X className="h-4 w-4" />
+                        Cancel
+                      </Button>
+                    </div>
+                  </div>
+                  {renameError ? (
+                    <StatusBanner
+                      icon={AlertCircle}
+                      title={renameError}
+                      tone="error"
+                    />
+                  ) : null}
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="space-y-2">
+                      <span className="inline-flex rounded-full border border-border/80 bg-background/85 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
+                        Cluster detail
+                      </span>
+                      <h2 className="font-display text-4xl leading-[0.94] tracking-[-0.05em] text-foreground sm:text-5xl">
+                        {cluster.label || `Person ${cluster.id}`}
+                      </h2>
+                    </div>
+                    <Button variant="outline" onClick={() => setIsEditing(true)}>
+                      <Pencil className="h-4 w-4" />
+                      Rename
+                    </Button>
+                  </div>
+                  <p className="max-w-xl text-sm leading-7 text-muted-foreground sm:text-base">
+                    Rename the cluster and review its source images.
+                  </p>
+                </div>
+              )}
+            </div>
+
+            <div className="flex flex-wrap gap-3">
+              <span className="inline-flex items-center gap-2 rounded-full bg-secondary px-3 py-2 text-sm text-muted-foreground">
+                <ImageIcon className="h-4 w-4 text-primary" />
+                {cluster.images.length} {cluster.images.length === 1 ? "photo" : "photos"}
+              </span>
+              <span className="inline-flex items-center gap-2 rounded-full bg-secondary px-3 py-2 text-sm text-muted-foreground">
+                <Users className="h-4 w-4 text-primary" />
+                {cluster.faces.length} {cluster.faces.length === 1 ? "face" : "faces"}
+              </span>
+            </div>
+          </div>
+
+          <div className="surface-muted overflow-hidden rounded-[30px] border border-border/75">
+            {cluster.images[0] ? (
+              <img
+                src={cluster.images[0].asset_url}
+                alt={cluster.images[0].original_name}
+                className="h-full max-h-[32rem] w-full object-cover"
+              />
             ) : (
-              <div className="flex items-center gap-3">
-                <h1 className="text-3xl font-bold tracking-tight">
-                  {cluster.label || `Person ${cluster.id}`}
-                </h1>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="shrink-0 text-muted-foreground hover:text-foreground"
-                  onClick={() => setIsEditing(true)}
-                >
-                  <Pencil className="h-4 w-4" />
-                </Button>
+              <div className="flex min-h-[22rem] items-center justify-center text-muted-foreground">
+                <ImageIcon className="h-10 w-10" />
               </div>
             )}
           </div>
-        </div>
+        </CardContent>
+      </Card>
 
-        <div className="flex items-center gap-3">
-          <Badge variant="secondary" className="px-3 py-1 text-sm">
-            <ImageIcon className="mr-2 h-4 w-4" />
-            {cluster.images.length} Photos
-          </Badge>
-          <Badge variant="outline" className="px-3 py-1 text-sm">
-            <Users className="mr-2 h-4 w-4" />
-            {cluster.faces.length} Faces
-          </Badge>
-        </div>
-      </motion.div>
+      <section className="space-y-6">
+        <SectionHeader
+          eyebrow="Source images"
+          title="Source images"
+        />
 
-      {/* Source Images Grid — CSS masonry via columns */}
-      <motion.div
-        layout
-        className="columns-2 gap-3 sm:columns-3 md:columns-4 lg:columns-5 space-y-0"
-      >
-        <AnimatePresence>
-          {cluster.images.map((image, index) => (
-            <motion.div
+        <div className="columns-1 gap-4 sm:columns-2 xl:columns-3 2xl:columns-4">
+          {cluster.images.map((image) => (
+            <div
               key={image.id}
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: index * 0.04 }}
-              className="mb-3 break-inside-avoid"
+              className="content-visibility-auto mb-4 break-inside-avoid"
             >
-              <div className="group relative overflow-hidden rounded-lg">
+              <div className="surface-panel group overflow-hidden rounded-[28px] p-0">
                 <img
                   src={image.asset_url}
                   alt={image.original_name}
-                  className="w-full h-auto block"
+                  className="h-auto w-full object-cover transition duration-300 group-hover:scale-[1.02]"
                   loading="lazy"
                 />
-                {/* Filename overlay on hover */}
-                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent px-2 py-1.5 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-                  <p className="truncate text-xs text-white/90">
+                <div className="border-t border-border/75 px-4 py-3">
+                  <p className="truncate text-sm font-medium text-foreground">
                     {image.original_name}
                   </p>
                 </div>
               </div>
-            </motion.div>
+            </div>
           ))}
-        </AnimatePresence>
-      </motion.div>
+        </div>
+      </section>
     </div>
   );
 }
