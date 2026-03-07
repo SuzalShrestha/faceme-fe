@@ -1,33 +1,43 @@
 "use client";
-/* eslint-disable @next/next/no-img-element */
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
-import { 
-  Users, 
-  ScanFace, 
-  Image as ImageIcon, 
-  ArrowRight, 
-  Upload, 
-  Loader2 
+import {
+  ArrowRight,
+  FolderKanban,
+  ImageIcon,
+  ScanFace,
+  Upload,
+  Users,
 } from "lucide-react";
-import { 
-  Card, 
-  CardContent, 
-  CardDescription, 
-  CardHeader, 
-  CardTitle 
-} from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { 
-  getClusters, 
-  getUngroupedFaces, 
-  listImages, 
-  ClusterSummary 
+
+import { useAuth } from "@/lib/auth-context";
+import {
+  ClusterSummary,
+  getClusters,
+  getUngroupedFaces,
+  listImages,
 } from "@/lib/api";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
+import { MediaTile } from "@/components/ui/media-tile";
+import { SectionHeader } from "@/components/ui/section-header";
+import { Skeleton } from "@/components/ui/skeleton";
+import { StatCard } from "@/components/ui/stat-card";
+
+function getInitials(label: string | null): string {
+  if (!label) return "?";
+  return label
+    .split(" ")
+    .map((word) => word[0])
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
+}
 
 export default function DashboardPage() {
+  const { user } = useAuth();
   const [stats, setStats] = useState({
     totalPeople: 0,
     facesToReview: 0,
@@ -50,9 +60,7 @@ export default function DashboardPage() {
           facesToReview: ungrouped.length,
           totalPhotos: images.length,
         });
-
-        // Get first 5 clusters
-        setRecentClusters(clusters.slice(0, 5));
+        setRecentClusters(clusters.slice(0, 4));
       } catch (error) {
         console.error("Failed to fetch dashboard data", error);
       } finally {
@@ -63,174 +71,227 @@ export default function DashboardPage() {
     fetchData();
   }, []);
 
-  const container = {
-    hidden: { opacity: 0 },
-    show: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.1
-      }
-    }
-  };
-
-  const item = {
-    hidden: { opacity: 0, y: 20 },
-    show: { opacity: 1, y: 0 }
-  };
-
   if (loading) {
     return (
-      <div className="flex h-[50vh] w-full items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+      <div className="space-y-8">
+        <Skeleton className="h-64 rounded-[32px]" />
+        <div className="grid gap-4 md:grid-cols-3">
+          {Array.from({ length: 3 }).map((_, index) => (
+            <Skeleton key={index} className="h-36 rounded-[28px]" />
+          ))}
+        </div>
+        <div className="grid gap-6 xl:grid-cols-[1.15fr_0.85fr]">
+          <Skeleton className="h-[26rem] rounded-[32px]" />
+          <Skeleton className="h-[26rem] rounded-[32px]" />
+        </div>
       </div>
     );
   }
 
+  const firstName = user?.name?.split(" ")[0] || "there";
+
   return (
-    <motion.div 
-      variants={container}
-      initial="hidden"
-      animate="show"
-      className="space-y-8"
-    >
-      <div className="flex flex-col gap-2">
-        <h1 className="text-3xl font-bold tracking-tight">Overview</h1>
-        <p className="text-muted-foreground">
-          Welcome back. Here&apos;s what&apos;s happening with your photos.
-        </p>
-      </div>
-
-      {/* Stats Grid */}
-      <div className="grid gap-4 md:grid-cols-3">
-        <motion.div variants={item}>
-          <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">
-                Total People
-              </CardTitle>
-              <Users className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{stats.totalPeople}</div>
-              <p className="text-xs text-muted-foreground">
-                Identified clusters
+    <div className="space-y-8">
+      <Card className="surface-panel noise-overlay overflow-hidden p-0">
+        <CardContent className="grid gap-6 p-6 lg:grid-cols-[1.1fr_0.9fr] lg:p-8">
+          <div className="space-y-5">
+            <span className="inline-flex rounded-full border border-border/80 bg-background/85 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
+              Command center
+            </span>
+            <div className="space-y-3">
+              <h2 className="font-display text-4xl leading-[0.95] tracking-[-0.05em] text-foreground sm:text-5xl">
+                Welcome back, {firstName}.
+              </h2>
+              <p className="max-w-2xl text-sm leading-7 text-muted-foreground sm:text-base">
+                Your workspace is set up for the next batch. Upload new images,
+                monitor clustering, and jump straight into the people you need
+                to review.
               </p>
-            </CardContent>
-          </Card>
-        </motion.div>
-        
-        <motion.div variants={item}>
-          <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">
-                Faces to Review
-              </CardTitle>
-              <ScanFace className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{stats.facesToReview}</div>
-              <p className="text-xs text-muted-foreground">
-                Ungrouped faces
-              </p>
-            </CardContent>
-          </Card>
-        </motion.div>
-        
-        <motion.div variants={item}>
-          <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">
-                Total Photos
-              </CardTitle>
-              <ImageIcon className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{stats.totalPhotos}</div>
-              <p className="text-xs text-muted-foreground">
-                Uploaded images
-              </p>
-            </CardContent>
-          </Card>
-        </motion.div>
-      </div>
-
-      {/* Recent People Section */}
-      <motion.div variants={item} className="space-y-4">
-        <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold tracking-tight">Recent People</h2>
-          <Link href="/dashboard/gallery" className="text-sm text-muted-foreground hover:text-primary transition-colors flex items-center gap-1">
-            View all <ArrowRight className="h-4 w-4" />
-          </Link>
-        </div>
-        
-        {recentClusters.length > 0 ? (
-          <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-            {recentClusters.map((cluster) => (
-              <Link key={cluster.id} href={`/dashboard/gallery/${cluster.id}`}>
-                <Card className="overflow-hidden border-border/50 bg-card/50 hover:bg-card/80 transition-colors cursor-pointer h-full">
-                  <div className="aspect-square relative bg-muted">
-                    {cluster.representative_url ? (
-                      <img 
-                        src={cluster.representative_url}
-                        alt={cluster.label ?? "Unknown person"}
-                        className="object-cover w-full h-full"
-                      />
-                    ) : (
-                      <div className="flex items-center justify-center w-full h-full text-muted-foreground">
-                        <Users className="h-8 w-8 opacity-50" />
-                      </div>
-                    )}
-                  </div>
-                  <CardContent className="p-3">
-                    <p className="font-medium truncate">{cluster.label}</p>
-                    <p className="text-xs text-muted-foreground">{cluster.face_count} photos</p>
-                  </CardContent>
-                </Card>
-              </Link>
-            ))}
-          </div>
-        ) : (
-          <Card className="border-dashed border-border/50 bg-card/30">
-            <CardContent className="flex flex-col items-center justify-center py-10 text-center">
-              <Users className="h-10 w-10 text-muted-foreground/50 mb-4" />
-              <h3 className="text-lg font-semibold">No people found yet</h3>
-              <p className="text-muted-foreground text-sm max-w-sm mt-2 mb-6">
-                Upload some photos to start detecting and grouping faces automatically.
-              </p>
-              <Link href="/dashboard/upload">
-                <Button>
-                  Upload Photos
-                </Button>
-              </Link>
-            </CardContent>
-          </Card>
-        )}
-      </motion.div>
-
-      {/* Quick Upload Card */}
-      <motion.div variants={item}>
-        <Card className="border-border/50 bg-gradient-to-br from-card/50 to-primary/5 backdrop-blur-sm overflow-hidden relative">
-          <div className="absolute right-0 top-0 p-32 bg-primary/5 blur-3xl rounded-full -mr-16 -mt-16 pointer-events-none" />
-          
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Upload className="h-5 w-5 text-primary" />
-              Quick Upload
-            </CardTitle>
-            <CardDescription>
-              Add more photos to your library to improve face recognition accuracy.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Link href="/dashboard/upload">
-              <Button className="w-full sm:w-auto gap-2 glow-cyan-sm">
-                <Upload className="h-4 w-4" />
-                Go to Upload Page
+            </div>
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <Button asChild>
+                <Link href="/dashboard/upload">
+                  Upload photos
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
               </Button>
-            </Link>
-          </CardContent>
-        </Card>
-      </motion.div>
-    </motion.div>
+              <Button asChild variant="outline">
+                <Link href="/dashboard/gallery">Browse gallery</Link>
+              </Button>
+            </div>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="surface-muted rounded-[28px] border border-border/75 p-5 sm:col-span-2">
+              <p className="text-xs font-semibold uppercase tracking-[0.22em] text-muted-foreground">
+                Review readiness
+              </p>
+              <div className="mt-4 flex items-end justify-between gap-4">
+                <div>
+                  <p className="text-4xl font-semibold tracking-[-0.05em] text-foreground">
+                    {stats.facesToReview}
+                  </p>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    faces currently waiting for clustering review
+                  </p>
+                </div>
+                <span className="rounded-full bg-background/85 px-3 py-1 text-xs font-medium text-muted-foreground">
+                  live snapshot
+                </span>
+              </div>
+            </div>
+
+            <div className="rounded-[24px] border border-border/75 bg-background/82 p-5">
+              <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">
+                Lasting structure
+              </p>
+              <p className="mt-3 text-sm leading-7 text-muted-foreground">
+                The library stays centered around uploads, people clusters, and
+                source image review.
+              </p>
+            </div>
+
+            <div className="rounded-[24px] border border-border/75 bg-background/82 p-5">
+              <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">
+                Next action
+              </p>
+              <p className="mt-3 text-sm leading-7 text-muted-foreground">
+                Add a new batch if the gallery needs fresh coverage or review
+                the latest people clusters.
+              </p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      <div className="grid gap-4 md:grid-cols-3">
+        <StatCard
+          icon={Users}
+          label="People found"
+          value={stats.totalPeople}
+          helper="Identified clusters ready to browse"
+        />
+        <StatCard
+          icon={ScanFace}
+          label="Faces to review"
+          value={stats.facesToReview}
+          helper="Ungrouped faces waiting for attention"
+        />
+        <StatCard
+          icon={ImageIcon}
+          label="Photos indexed"
+          value={stats.totalPhotos}
+          helper="Original images currently in the library"
+        />
+      </div>
+
+      <div className="grid gap-6 xl:grid-cols-[1.15fr_0.85fr]">
+        <section className="space-y-5">
+          <SectionHeader
+            eyebrow="Recent people"
+            title="The latest clusters are ready for review."
+            description="Open a cluster to inspect the attached source images or head to the full gallery for a wider scan."
+            action={
+              <Button asChild variant="outline">
+                <Link href="/dashboard/gallery">View all people</Link>
+              </Button>
+            }
+          />
+
+          {recentClusters.length > 0 ? (
+            <div className="grid gap-4 sm:grid-cols-2">
+              {recentClusters.map((cluster) => (
+                <MediaTile
+                  key={cluster.id}
+                  href={`/dashboard/gallery/${cluster.id}`}
+                  title={cluster.label ?? "Unknown"}
+                  subtitle={`${cluster.face_count} ${cluster.face_count === 1 ? "photo" : "photos"}`}
+                  imageUrl={cluster.representative_url}
+                  fallbackLabel={getInitials(cluster.label)}
+                />
+              ))}
+            </div>
+          ) : (
+            <EmptyState
+              icon={Users}
+              title="No people found yet"
+              description="Upload a batch of photos to start detecting and clustering faces in the gallery."
+              action={
+                <Button asChild>
+                  <Link href="/dashboard/upload">
+                    <Upload className="h-4 w-4" />
+                    Upload photos
+                  </Link>
+                </Button>
+              }
+            />
+          )}
+        </section>
+
+        <div className="space-y-4">
+          <Card className="surface-panel p-0">
+            <CardContent className="space-y-5 p-6">
+              <div className="flex items-start gap-3">
+                <span className="flex size-11 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+                  <FolderKanban className="h-5 w-5" />
+                </span>
+                <div className="space-y-2">
+                  <p className="text-lg font-semibold tracking-[-0.03em] text-foreground">
+                    Library health
+                  </p>
+                  <p className="text-sm leading-7 text-muted-foreground">
+                    The dashboard keeps the most important signals visible:
+                    uploaded photos, discovered people, and anything still
+                    waiting for review.
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid gap-3">
+                {[
+                  `${stats.totalPhotos} images are currently stored`,
+                  `${stats.totalPeople} people clusters are ready to browse`,
+                  `${stats.facesToReview} faces still need review`,
+                ].map((line) => (
+                  <div
+                    key={line}
+                    className="rounded-2xl border border-border/75 bg-background/82 px-4 py-3 text-sm text-foreground"
+                  >
+                    {line}
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="surface-panel p-0">
+            <CardContent className="space-y-5 p-6">
+              <div className="space-y-2">
+                <p className="text-lg font-semibold tracking-[-0.03em] text-foreground">
+                  Quick actions
+                </p>
+                <p className="text-sm leading-7 text-muted-foreground">
+                  Move between ingest and review without losing context.
+                </p>
+              </div>
+              <div className="grid gap-3">
+                <Button asChild className="justify-between">
+                  <Link href="/dashboard/upload">
+                    Add another batch
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
+                </Button>
+                <Button asChild variant="outline" className="justify-between">
+                  <Link href="/dashboard/gallery">
+                    Open people gallery
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    </div>
   );
 }

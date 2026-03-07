@@ -1,701 +1,444 @@
 "use client";
 
-import { useAuth } from "@/lib/auth-context";
 import { motion } from "framer-motion";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import {
-  ScanFace,
-  Users,
-  CloudDownload,
-  ShieldCheck,
-  Upload,
-  Cpu,
-  Images,
   ArrowRight,
-  Linkedin,
-  Github,
+  CheckCircle2,
+  CloudUpload,
+  FolderKanban,
+  ImageIcon,
+  ScanFace,
+  ShieldCheck,
+  Sparkles,
+  Users,
 } from "lucide-react";
 
-/* ─── Animation presets ─── */
-const stagger = {
-  hidden: {},
-  show: { transition: { staggerChildren: 0.12, delayChildren: 0.2 } },
-};
+import { BrandLockup } from "@/components/brand/brand-lockup";
+import { useAuth } from "@/lib/auth-context";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { MediaTile } from "@/components/ui/media-tile";
+import { SectionHeader } from "@/components/ui/section-header";
 
 const fadeUp = {
-  hidden: { opacity: 0, y: 28, filter: "blur(6px)" },
+  hidden: { opacity: 0, y: 24 },
   show: {
     opacity: 1,
     y: 0,
-    filter: "blur(0px)",
-    transition: { duration: 0.7, ease: [0.25, 0.46, 0.45, 0.94] as const },
+    transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] as const },
   },
 };
 
-const scaleIn = {
-  hidden: { opacity: 0, scale: 0.85 },
-  show: {
-    opacity: 1,
-    scale: 1,
-    transition: { duration: 0.6, ease: [0.25, 0.46, 0.45, 0.94] as const },
-  },
-};
-
-/* ─── Feature & Step data ─── */
 const features = [
   {
     icon: ScanFace,
-    title: "AI Face Detection",
-    desc: "State-of-the-art neural networks detect faces with 99.8% accuracy across lighting, angles, and expressions.",
+    title: "Reliable face extraction",
+    description:
+      "Upload original photos and let the processing pipeline extract crops and embeddings without changing your files.",
   },
   {
     icon: Users,
-    title: "Smart Grouping",
-    desc: "Automatically clusters faces by unique identity — no manual tagging, no training required.",
+    title: "People-first review",
+    description:
+      "Browse clusters by person, inspect source images, and quickly rename the groups that matter.",
   },
   {
-    icon: CloudDownload,
-    title: "Google Drive Import",
-    desc: "Connect your Google Drive and import entire photo libraries in a single click.",
+    icon: CloudUpload,
+    title: "Flexible ingest",
+    description:
+      "Start with direct uploads today and keep Drive import within the same review workflow when needed.",
   },
   {
     icon: ShieldCheck,
-    title: "Secure & Private",
-    desc: "End-to-end encryption. Your photos never leave your control. SOC 2 compliant infrastructure.",
+    title: "Session-based access",
+    description:
+      "Authenticated asset access and server-side sessions keep the review workspace focused and private.",
   },
 ];
 
 const steps = [
   {
-    icon: Upload,
-    num: "01",
-    title: "Upload Photos",
-    desc: "Drag & drop or import from Google Drive. Any format, any size.",
+    number: "01",
+    title: "Bring in a batch",
+    description:
+      "Select images from your device or add a shared Drive link to queue an import.",
   },
   {
-    icon: Cpu,
-    num: "02",
-    title: "AI Processes & Groups",
-    desc: "Our pipeline detects, encodes, and clusters every face automatically.",
+    number: "02",
+    title: "Process in the background",
+    description:
+      "Track upload progress, face detection, and clustering from one clean status surface.",
   },
   {
-    icon: Images,
-    num: "03",
-    title: "Browse Your Gallery",
-    desc: "Explore organized galleries grouped by person. Find anyone instantly.",
+    number: "03",
+    title: "Review by person",
+    description:
+      "Open each cluster, rename it, and scan the source images without digging through folders.",
   },
+];
+
+const proofPoints = [
+  "Cookie-based auth",
+  "Persistent background jobs",
+  "Local or Azure storage",
+];
+
+const previewPeople = [
+  { title: "Priya Rana", subtitle: "18 source images", fallbackLabel: "PR" },
+  { title: "Aarav Shah", subtitle: "11 source images", fallbackLabel: "AS" },
+  { title: "Team dinner", subtitle: "Ungrouped review", fallbackLabel: "TD" },
 ];
 
 export default function LandingPage() {
   const { user, loading } = useAuth();
   const isLoggedIn = !loading && !!user;
+  const primaryHref = isLoggedIn ? "/dashboard" : "/signup";
 
   return (
-    <div
-      className="-mx-4 sm:-mx-6 lg:-mx-8 overflow-x-hidden pt-4 sm:pt-6 min-h-screen"
-      style={{
-        background:
-          "radial-gradient(ellipse 80% 60% at 50% 0%, oklch(0.18 0.04 240) 0%, oklch(0.10 0.02 260) 40%, oklch(0.07 0 0) 100%)",
-      }}
-    >
-      {/* ═══════════════════════════════ HERO ═══════════════════════════════ */}
-      <section className="relative min-h-[calc(100dvh-2rem)] sm:min-h-[calc(100dvh-3rem)] flex flex-col">
-        {/* Atmospheric background */}
-        <div className="absolute inset-0 -z-10">
-          {/* Base gradient */}
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                "radial-gradient(ellipse 80% 60% at 50% 0%, oklch(0.18 0.04 240) 0%, oklch(0.10 0.02 260) 40%, oklch(0.07 0 0) 100%)",
-            }}
-          />
-          {/* Cyan accent orb */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 2, delay: 0.3 }}
-            className="absolute top-[12%] left-1/2 -translate-x-1/2 w-[700px] h-[400px] rounded-full"
-            style={{
-              background:
-                "radial-gradient(ellipse at center, oklch(0.72 0.17 192 / 0.12) 0%, transparent 70%)",
-              filter: "blur(80px)",
-            }}
-          />
-          {/* Secondary warm accent */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 0.6 }}
-            transition={{ duration: 3, delay: 1 }}
-            className="absolute top-[30%] right-[10%] w-[300px] h-[300px] rounded-full"
-            style={{
-              background:
-                "radial-gradient(circle, oklch(0.65 0.15 340 / 0.08) 0%, transparent 70%)",
-              filter: "blur(60px)",
-            }}
-          />
-          {/* Grid overlay */}
-          <div
-            className="absolute inset-0 opacity-[0.03]"
-            style={{
-              backgroundImage: `linear-gradient(oklch(1 0 0 / 0.15) 1px, transparent 1px), 
-                                linear-gradient(90deg, oklch(1 0 0 / 0.15) 1px, transparent 1px)`,
-              backgroundSize: "64px 64px",
-            }}
-          />
-          {/* Noise texture */}
-          <div
-            className="absolute inset-0 opacity-[0.035]"
-            style={{
-              backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E")`,
-            }}
-          />
-        </div>
+    <div className="relative overflow-hidden">
+      <div className="pointer-events-none absolute inset-0 page-grid opacity-35 [mask-image:linear-gradient(to_bottom,white,transparent_84%)]" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-[34rem] bg-[radial-gradient(circle_at_top,_oklch(0.92_0.03_192/0.35),transparent_64%)]" />
 
-        {/* Nav bar */}
+      <div className="mx-auto max-w-7xl px-4 pb-16 pt-4 sm:px-6 lg:px-8">
         <motion.nav
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.1 }}
-          className="relative z-20 flex items-center justify-between px-6 sm:px-10 lg:px-16 py-5"
+          initial="hidden"
+          animate="show"
+          variants={fadeUp}
+          className="surface-panel flex items-center justify-between rounded-[28px] px-4 py-3 sm:px-5"
         >
-          <Link href="/" className="flex items-center gap-2.5 group">
-            <img
-              src="/face-me-logo.png"
-              alt="Face Me"
-              className="w-9 h-9 rounded-lg object-contain"
-            />
-            <span className="text-lg font-bold tracking-tight text-white">
-              Face Me
-            </span>
-          </Link>
-
-          <div className="flex items-center gap-3">
-            {isLoggedIn ? (
-              <Button
-                asChild
-                size="sm"
-                className="rounded-full px-5 font-semibold"
-                style={{
-                  background:
-                    "linear-gradient(135deg, oklch(0.72 0.17 192) 0%, oklch(0.60 0.18 210) 100%)",
-                  color: "oklch(0.10 0 0)",
-                }}
-              >
-                <Link href="/dashboard">Dashboard</Link>
+          <BrandLockup href="/" subtitle="Photo grouping workspace" />
+          <div className="flex items-center gap-2">
+            {!isLoggedIn ? (
+              <Button asChild variant="ghost" size="sm">
+                <Link href="/signin">Sign in</Link>
               </Button>
-            ) : (
-              <>
-                <Button
-                  asChild
-                  variant="ghost"
-                  size="sm"
-                  className="rounded-full text-white/70 hover:text-white hover:bg-white/5"
-                >
-                  <Link href="/signin">Sign In</Link>
-                </Button>
-                <Button
-                  asChild
-                  size="sm"
-                  className="rounded-full px-5 font-semibold"
-                  style={{
-                    background:
-                      "linear-gradient(135deg, oklch(0.72 0.17 192) 0%, oklch(0.60 0.18 210) 100%)",
-                    color: "oklch(0.10 0 0)",
-                  }}
-                >
-                  <Link href="/signup">Get Started</Link>
-                </Button>
-              </>
-            )}
+            ) : null}
+            <Button asChild size="sm">
+              <Link href={primaryHref}>{isLoggedIn ? "Open dashboard" : "Get started"}</Link>
+            </Button>
           </div>
         </motion.nav>
 
-        {/* Hero content */}
-        <motion.div
-          variants={stagger}
-          initial="hidden"
-          animate="show"
-          className="relative z-10 flex-1 flex flex-col items-center justify-center px-6 pb-24 text-center"
-        >
-          <motion.div variants={fadeUp}>
-            <Badge
-              variant="outline"
-              className="mb-6 rounded-full border-white/10 bg-white/[0.04] px-4 py-1.5 text-xs font-medium tracking-wide text-white/60 backdrop-blur-sm"
-            >
-              <span
-                className="mr-2 inline-block w-1.5 h-1.5 rounded-full"
-                style={{ background: "oklch(0.72 0.17 192)" }}
-              />
-              AI-powered face recognition
-            </Badge>
-          </motion.div>
-
-          <motion.h1
-            variants={fadeUp}
-            className="max-w-4xl text-5xl sm:text-6xl lg:text-7xl font-bold leading-[1.08] tracking-[-0.035em] text-white"
-          >
-            Every face.{" "}
-            <span
-              style={{
-                background:
-                  "linear-gradient(135deg, oklch(0.72 0.17 192) 0%, oklch(0.80 0.14 180) 50%, oklch(0.65 0.20 260) 100%)",
-                WebkitBackgroundClip: "text",
-                WebkitTextFillColor: "transparent",
-                backgroundClip: "text",
-              }}
-            >
-              Found. Grouped.
-            </span>
-            <br />
-            Instantly.
-          </motion.h1>
-
-          <motion.p
-            variants={fadeUp}
-            className="mt-6 max-w-xl text-base sm:text-lg leading-relaxed text-white/50"
-          >
-            Upload thousands of photos and let our AI detect, recognize, and
-            cluster every face — organized into browsable galleries in seconds,
-            not hours.
-          </motion.p>
-
-          <motion.div
-            variants={fadeUp}
-            className="mt-10 flex flex-col sm:flex-row items-center gap-4"
-          >
-            {isLoggedIn ? (
-              <Button
-                asChild
-                size="lg"
-                className="rounded-full px-8 h-12 text-base font-semibold shadow-lg shadow-[oklch(0.72_0.17_192_/_0.25)]"
-                style={{
-                  background:
-                    "linear-gradient(135deg, oklch(0.72 0.17 192) 0%, oklch(0.60 0.18 210) 100%)",
-                  color: "oklch(0.10 0 0)",
-                }}
-              >
-                <Link href="/dashboard">
-                  Go to Dashboard
-                  <ArrowRight className="ml-2 w-4 h-4" />
-                </Link>
-              </Button>
-            ) : (
-              <>
-                <Button
-                  asChild
-                  size="lg"
-                  className="rounded-full px-8 h-12 text-base font-semibold shadow-lg shadow-[oklch(0.72_0.17_192_/_0.25)]"
-                  style={{
-                    background:
-                      "linear-gradient(135deg, oklch(0.72 0.17 192) 0%, oklch(0.60 0.18 210) 100%)",
-                    color: "oklch(0.10 0 0)",
-                  }}
-                >
-                  <Link href="/signup">
-                    Get Started Free
-                    <ArrowRight className="ml-2 w-4 h-4" />
-                  </Link>
-                </Button>
-                <Button
-                  asChild
-                  variant="ghost"
-                  size="lg"
-                  className="rounded-full px-8 h-12 text-base text-white/60 hover:text-white hover:bg-white/5 border border-white/10"
-                >
-                  <Link href="/signin">Sign In</Link>
-                </Button>
-              </>
-            )}
-          </motion.div>
-
-          {/* Floating metric pills */}
-          <motion.div
-            variants={fadeUp}
-            className="mt-16 flex flex-wrap justify-center gap-6 text-xs text-white/40"
-          >
-            {[
-              "99.8% accuracy",
-              "< 2s per photo",
-              "End-to-end encrypted",
-            ].map((stat) => (
-              <span
-                key={stat}
-                className="flex items-center gap-2 rounded-full border border-white/[0.06] bg-white/[0.02] px-4 py-2 backdrop-blur-sm"
-              >
-                <span
-                  className="w-1 h-1 rounded-full"
-                  style={{ background: "oklch(0.72 0.17 192)" }}
-                />
-                {stat}
-              </span>
-            ))}
-          </motion.div>
-        </motion.div>
-
-        {/* Scroll hint */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1.8, duration: 1 }}
-          className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2"
-        >
-          <span className="text-[10px] uppercase tracking-[0.2em] text-white/25">
-            Scroll
-          </span>
-          <motion.div
-            animate={{ y: [0, 6, 0] }}
-            transition={{ repeat: Infinity, duration: 1.8, ease: "easeInOut" }}
-            className="w-5 h-8 rounded-full border border-white/15 flex items-start justify-center pt-1.5"
-          >
-            <div
-              className="w-1 h-1.5 rounded-full"
-              style={{ background: "oklch(0.72 0.17 192 / 0.6)" }}
-            />
-          </motion.div>
-        </motion.div>
-      </section>
-
-      {/* ═══════════════════════════════ FEATURES ═══════════════════════════════ */}
-      <section className="relative py-28 sm:py-36 px-6 sm:px-10 lg:px-16">
-        {/* Section background */}
-        <div className="absolute inset-0 -z-10" style={{ background: "oklch(0.08 0.005 260)" }} />
-        <div
-          className="absolute inset-0 -z-10 opacity-[0.02]"
-          style={{
-            backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E")`,
-          }}
-        />
-        {/* Top divider line */}
-        <div
-          className="absolute top-0 left-1/2 -translate-x-1/2 h-px w-2/3"
-          style={{
-            background:
-              "linear-gradient(90deg, transparent 0%, oklch(0.72 0.17 192 / 0.2) 50%, transparent 100%)",
-          }}
-        />
-
-        <div className="mx-auto max-w-6xl">
-          <motion.div
-            initial="hidden"
-            whileInView="show"
-            viewport={{ once: true, margin: "-80px" }}
-            variants={stagger}
-            className="text-center mb-20"
-          >
-            <motion.p
+        <main className="space-y-24 pb-8 pt-10 lg:pt-16">
+          <section className="grid gap-10 lg:grid-cols-[1.02fr_0.98fr] lg:items-center">
+            <motion.div
+              initial="hidden"
+              animate="show"
               variants={fadeUp}
-              className="text-xs font-medium uppercase tracking-[0.25em] mb-4"
-              style={{ color: "oklch(0.72 0.17 192)" }}
+              className="space-y-8"
             >
-              Capabilities
-            </motion.p>
-            <motion.h2
-              variants={fadeUp}
-              className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white"
-            >
-              Built for precision
-            </motion.h2>
-            <motion.p
-              variants={fadeUp}
-              className="mt-4 max-w-lg mx-auto text-white/40 leading-relaxed"
-            >
-              Four pillars that make Face-Me the most reliable face grouping
-              platform available.
-            </motion.p>
-          </motion.div>
-
-          <motion.div
-            initial="hidden"
-            whileInView="show"
-            viewport={{ once: true, margin: "-60px" }}
-            variants={stagger}
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"
-          >
-            {features.map((f) => (
-              <motion.div
-                key={f.title}
-                variants={fadeUp}
-                className="group relative rounded-2xl border border-white/[0.06] bg-white/[0.02] p-7 transition-colors duration-300 hover:border-white/[0.12] hover:bg-white/[0.04]"
-              >
-                {/* Icon */}
-                <div
-                  className="mb-5 flex items-center justify-center w-11 h-11 rounded-xl border border-white/[0.08]"
-                  style={{
-                    background:
-                      "linear-gradient(135deg, oklch(0.72 0.17 192 / 0.08) 0%, transparent 100%)",
-                  }}
-                >
-                  <f.icon
-                    className="w-5 h-5"
-                    style={{ color: "oklch(0.72 0.17 192)" }}
-                    strokeWidth={1.8}
-                  />
-                </div>
-                <h3 className="text-sm font-semibold text-white mb-2">
-                  {f.title}
-                </h3>
-                <p className="text-sm leading-relaxed text-white/35">
-                  {f.desc}
-                </p>
-                {/* Hover glow */}
-                <div
-                  className="pointer-events-none absolute -inset-px rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"
-                  style={{
-                    background:
-                      "radial-gradient(400px circle at var(--mouse-x, 50%) var(--mouse-y, 0%), oklch(0.72 0.17 192 / 0.06) 0%, transparent 70%)",
-                  }}
-                />
-              </motion.div>
-            ))}
-          </motion.div>
-        </div>
-      </section>
-
-      {/* ═══════════════════════════════ HOW IT WORKS ═══════════════════════════════ */}
-      <section className="relative py-28 sm:py-36 px-6 sm:px-10 lg:px-16">
-        <div className="absolute inset-0 -z-10" style={{ background: "oklch(0.065 0.003 260)" }} />
-        <div
-          className="absolute inset-0 -z-10 opacity-[0.025]"
-          style={{
-            backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E")`,
-          }}
-        />
-        {/* Top divider line */}
-        <div
-          className="absolute top-0 left-1/2 -translate-x-1/2 h-px w-2/3"
-          style={{
-            background:
-              "linear-gradient(90deg, transparent 0%, oklch(1 0 0 / 0.06) 50%, transparent 100%)",
-          }}
-        />
-
-        <div className="mx-auto max-w-5xl">
-          <motion.div
-            initial="hidden"
-            whileInView="show"
-            viewport={{ once: true, margin: "-80px" }}
-            variants={stagger}
-            className="text-center mb-20"
-          >
-            <motion.p
-              variants={fadeUp}
-              className="text-xs font-medium uppercase tracking-[0.25em] mb-4"
-              style={{ color: "oklch(0.72 0.17 192)" }}
-            >
-              Workflow
-            </motion.p>
-            <motion.h2
-              variants={fadeUp}
-              className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white"
-            >
-              Three steps. Zero effort.
-            </motion.h2>
-          </motion.div>
-
-          <motion.div
-            initial="hidden"
-            whileInView="show"
-            viewport={{ once: true, margin: "-60px" }}
-            variants={stagger}
-            className="grid grid-cols-1 lg:grid-cols-3 gap-6"
-          >
-            {steps.map((s, i) => (
-              <motion.div
-                key={s.title}
-                variants={scaleIn}
-                className="relative group"
-              >
-                <div className="relative rounded-2xl border border-white/[0.06] bg-white/[0.02] p-8 h-full">
-                  {/* Step number */}
-                  <span
-                    className="block text-[56px] font-black leading-none tracking-tighter mb-6"
-                    style={{
-                      color: "transparent",
-                      WebkitTextStroke: "1.5px oklch(0.72 0.17 192 / 0.2)",
-                    }}
-                  >
-                    {s.num}
-                  </span>
-                  <div
-                    className="mb-4 flex items-center justify-center w-10 h-10 rounded-lg"
-                    style={{
-                      background: "oklch(0.72 0.17 192 / 0.08)",
-                      border: "1px solid oklch(0.72 0.17 192 / 0.12)",
-                    }}
-                  >
-                    <s.icon
-                      className="w-5 h-5"
-                      style={{ color: "oklch(0.72 0.17 192)" }}
-                      strokeWidth={1.8}
-                    />
-                  </div>
-                  <h3 className="text-lg font-semibold text-white mb-2">
-                    {s.title}
-                  </h3>
-                  <p className="text-sm leading-relaxed text-white/35">
-                    {s.desc}
+              <div className="space-y-5">
+                <span className="inline-flex rounded-full border border-border/80 bg-background/90 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
+                  Calm tooling for face-heavy photo libraries
+                </span>
+                <div className="space-y-4">
+                  <h1 className="font-display max-w-4xl text-5xl leading-[0.92] tracking-[-0.06em] text-foreground sm:text-6xl lg:text-7xl">
+                    Review every person in your library without the folder mess.
+                  </h1>
+                  <p className="max-w-2xl text-base leading-8 text-muted-foreground sm:text-lg">
+                    FaceMe turns a raw batch of photos into a clean people-review
+                    workspace. Upload, process, and browse clusters in one
+                    polished flow.
                   </p>
                 </div>
-                {/* Connector line between steps (hidden on last) */}
-                {i < steps.length - 1 && (
-                  <div className="hidden lg:block absolute top-1/2 -right-3 w-6 h-px bg-white/[0.08]" />
-                )}
-              </motion.div>
-            ))}
-          </motion.div>
-        </div>
-      </section>
+              </div>
 
-      {/* ═══════════════════════════════ CTA ═══════════════════════════════ */}
-      <section className="relative py-28 sm:py-36 px-6 sm:px-10 lg:px-16">
-        <div className="absolute inset-0 -z-10" style={{ background: "oklch(0.08 0.005 260)" }} />
-        {/* Glow behind CTA */}
-        <div
-          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[300px] -z-10"
-          style={{
-            background:
-              "radial-gradient(ellipse, oklch(0.72 0.17 192 / 0.06) 0%, transparent 70%)",
-            filter: "blur(80px)",
-          }}
-        />
-        {/* Top divider line */}
-        <div
-          className="absolute top-0 left-1/2 -translate-x-1/2 h-px w-2/3"
-          style={{
-            background:
-              "linear-gradient(90deg, transparent 0%, oklch(0.72 0.17 192 / 0.15) 50%, transparent 100%)",
-          }}
-        />
+              <div className="flex flex-col gap-3 sm:flex-row">
+                <Button asChild size="lg" className="min-w-[11rem]">
+                  <Link href={primaryHref}>
+                    {isLoggedIn ? "Go to workspace" : "Start organizing"}
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
+                </Button>
+                <Button asChild variant="outline" size="lg">
+                  <Link href={isLoggedIn ? "/dashboard/gallery" : "/signin"}>
+                    {isLoggedIn ? "Browse gallery" : "View sign in"}
+                  </Link>
+                </Button>
+              </div>
 
-        <motion.div
-          initial="hidden"
-          whileInView="show"
-          viewport={{ once: true, margin: "-80px" }}
-          variants={stagger}
-          className="mx-auto max-w-2xl text-center"
-        >
-          <motion.h2
-            variants={fadeUp}
-            className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white"
-          >
-            Ready to organize
-            <br />
-            your photos?
-          </motion.h2>
-          <motion.p
-            variants={fadeUp}
-            className="mt-5 text-white/40 leading-relaxed"
-          >
-            Start for free. No credit card required. Upload your first batch
-            and see the magic in under a minute.
-          </motion.p>
-          <motion.div
-            variants={fadeUp}
-            className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4"
-          >
-            {isLoggedIn ? (
-              <Button
-                asChild
-                size="lg"
-                className="rounded-full px-10 h-12 text-base font-semibold shadow-lg shadow-[oklch(0.72_0.17_192_/_0.2)]"
-                style={{
-                  background:
-                    "linear-gradient(135deg, oklch(0.72 0.17 192) 0%, oklch(0.60 0.18 210) 100%)",
-                  color: "oklch(0.10 0 0)",
-                }}
-              >
-                <Link href="/dashboard">
-                  Go to Dashboard
-                  <ArrowRight className="ml-2 w-4 h-4" />
-                </Link>
-              </Button>
-            ) : (
-              <Button
-                asChild
-                size="lg"
-                className="rounded-full px-10 h-12 text-base font-semibold shadow-lg shadow-[oklch(0.72_0.17_192_/_0.2)]"
-                style={{
-                  background:
-                    "linear-gradient(135deg, oklch(0.72 0.17 192) 0%, oklch(0.60 0.18 210) 100%)",
-                  color: "oklch(0.10 0 0)",
-                }}
-              >
-                <Link href="/signup">
-                  Get Started Free
-                  <ArrowRight className="ml-2 w-4 h-4" />
-                </Link>
-              </Button>
-            )}
-          </motion.div>
-        </motion.div>
-      </section>
+              <div className="grid gap-3 sm:grid-cols-3">
+                {proofPoints.map((point) => (
+                  <div
+                    key={point}
+                    className="surface-panel flex items-center gap-3 rounded-2xl px-4 py-3 text-sm text-foreground"
+                  >
+                    <CheckCircle2 className="h-4 w-4 text-primary" />
+                    <span>{point}</span>
+                  </div>
+                ))}
+              </div>
+            </motion.div>
 
-      {/* ═══════════════════════════════ FOOTER ═══════════════════════════════ */}
-      <footer className="relative px-6 sm:px-10 lg:px-16 py-10">
-        <div className="absolute inset-0 -z-10" style={{ background: "oklch(0.06 0 0)" }} />
-        <div
-          className="absolute top-0 left-1/2 -translate-x-1/2 h-px w-full"
-          style={{
-            background:
-              "linear-gradient(90deg, transparent 0%, oklch(1 0 0 / 0.06) 50%, transparent 100%)",
-          }}
-        />
-        <div className="mx-auto max-w-6xl flex flex-col gap-6">
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div className="flex items-center gap-2.5">
-              <img
-                src="/face-me-logo.png"
-                alt="Face Me"
-                className="w-7 h-7 rounded-md object-contain"
-              />
-              <span className="text-sm font-semibold text-white/60">
-                Face Me
-              </span>
+            <motion.div
+              initial={{ opacity: 0, y: 28 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <Card className="surface-panel noise-overlay overflow-hidden border-border/75 p-0">
+                <CardContent className="grid gap-6 p-5 sm:p-6">
+                  <div className="flex items-center justify-between rounded-[22px] border border-border/80 bg-background/90 px-4 py-3">
+                    <div>
+                      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                        Workspace preview
+                      </p>
+                      <p className="mt-1 text-sm font-medium text-foreground">
+                        Processing and review in one place
+                      </p>
+                    </div>
+                    <span className="flex size-11 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+                      <FolderKanban className="h-5 w-5" />
+                    </span>
+                  </div>
+
+                  <div className="grid gap-4 sm:grid-cols-[1.1fr_0.9fr]">
+                    <div className="surface-muted rounded-[26px] border border-border/75 p-5">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                            This week
+                          </p>
+                          <p className="mt-2 text-4xl font-semibold tracking-[-0.05em] text-foreground">
+                            214
+                          </p>
+                        </div>
+                        <span className="rounded-full bg-background/85 px-3 py-1 text-xs font-medium text-muted-foreground">
+                          photos indexed
+                        </span>
+                      </div>
+                      <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                        <div className="rounded-2xl border border-border/70 bg-background/80 p-4">
+                          <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">
+                            People found
+                          </p>
+                          <p className="mt-2 text-2xl font-semibold tracking-[-0.04em] text-foreground">
+                            28
+                          </p>
+                        </div>
+                        <div className="rounded-2xl border border-border/70 bg-background/80 p-4">
+                          <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">
+                            Review queue
+                          </p>
+                          <p className="mt-2 text-2xl font-semibold tracking-[-0.04em] text-foreground">
+                            7
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="grid gap-3">
+                      {previewPeople.map((person) => (
+                        <MediaTile
+                          key={person.title}
+                          title={person.title}
+                          subtitle={person.subtitle}
+                          fallbackLabel={person.fallbackLabel}
+                          className="p-0"
+                        />
+                      ))}
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </motion.div>
+          </section>
+
+          <section className="grid gap-4 rounded-[32px] border border-border/80 bg-background/70 p-5 shadow-soft sm:grid-cols-3 sm:p-6">
+            <div className="space-y-2">
+              <p className="text-xs font-semibold uppercase tracking-[0.22em] text-muted-foreground">
+                Designed for review
+              </p>
+              <p className="text-sm leading-7 text-muted-foreground">
+                A calmer interface for event archives, team libraries, and any
+                photo set where people are the main organizing principle.
+              </p>
             </div>
-            <nav className="flex items-center gap-6 text-xs text-white/30">
-              <Link
-                href="https://www.linkedin.com/in/shresthasujal"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-1.5 hover:text-white/60 transition-colors"
-                aria-label="LinkedIn"
-              >
-                <Linkedin className="w-4 h-4" />
-                LinkedIn
-              </Link>
-              <Link
-                href="https://github.com/suzalshrestha"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-1.5 hover:text-white/60 transition-colors"
-                aria-label="GitHub"
-              >
-                <Github className="w-4 h-4" />
-                GitHub
-              </Link>
-              <Link
-                href="/signin"
-                className="hover:text-white/60 transition-colors"
-              >
-                Sign In
-              </Link>
-              <Link
-                href="/signup"
-                className="hover:text-white/60 transition-colors"
-              >
-                Sign Up
-              </Link>
-              <span>&copy; {new Date().getFullYear()} Face-Me</span>
-            </nav>
+            <div className="rounded-[24px] border border-border/80 bg-card/80 p-5">
+              <p className="text-3xl font-semibold tracking-[-0.04em] text-foreground">
+                3
+              </p>
+              <p className="mt-2 text-sm text-muted-foreground">
+                focused workflow stages from ingest to review
+              </p>
+            </div>
+            <div className="rounded-[24px] border border-border/80 bg-card/80 p-5">
+              <p className="text-3xl font-semibold tracking-[-0.04em] text-foreground">
+                1
+              </p>
+              <p className="mt-2 text-sm text-muted-foreground">
+                consistent workspace for uploads, clusters, and source images
+              </p>
+            </div>
+          </section>
+
+          <section className="space-y-8">
+            <SectionHeader
+              eyebrow="Workflow"
+              title="A product story built around one clear review loop."
+              description="The experience stays intentionally simple: bring in a batch, let the backend process it, then review people instead of raw directories."
+            />
+            <div className="grid gap-4 lg:grid-cols-3">
+              {steps.map((step) => (
+                <Card key={step.number} className="surface-panel p-0">
+                  <CardContent className="space-y-5 p-6">
+                    <span className="text-xs font-semibold uppercase tracking-[0.22em] text-muted-foreground">
+                      {step.number}
+                    </span>
+                    <div className="space-y-2">
+                      <h3 className="text-xl font-semibold tracking-[-0.03em] text-foreground">
+                        {step.title}
+                      </h3>
+                      <p className="text-sm leading-7 text-muted-foreground">
+                        {step.description}
+                      </p>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </section>
+
+          <section className="space-y-8">
+            <SectionHeader
+              eyebrow="Why it feels better"
+              title="Professional by design, not overloaded by default."
+              description="Every surface is tuned to help you move from raw uploads to readable clusters with less scanning, less friction, and better visual hierarchy."
+            />
+            <div className="grid gap-4 md:grid-cols-2">
+              {features.map((feature) => (
+                <Card key={feature.title} className="surface-panel p-0">
+                  <CardContent className="space-y-5 p-6">
+                    <span className="flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+                      <feature.icon className="h-5 w-5" />
+                    </span>
+                    <div className="space-y-2">
+                      <h3 className="text-xl font-semibold tracking-[-0.03em] text-foreground">
+                        {feature.title}
+                      </h3>
+                      <p className="text-sm leading-7 text-muted-foreground">
+                        {feature.description}
+                      </p>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </section>
+
+          <section className="surface-panel overflow-hidden rounded-[36px] border-border/75">
+            <div className="grid gap-8 p-6 lg:grid-cols-[0.9fr_1.1fr] lg:p-8">
+              <div className="space-y-4">
+                <span className="inline-flex rounded-full border border-border/80 bg-background/85 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
+                  Product preview
+                </span>
+                <h2 className="font-display text-4xl leading-[0.94] tracking-[-0.05em] text-foreground sm:text-5xl">
+                  See the same visual system from first click to final review.
+                </h2>
+                <p className="text-sm leading-7 text-muted-foreground sm:text-base">
+                  The landing pages, auth flow, and dashboard all now share the
+                  same light-first language: editorial typography, quiet
+                  surfaces, and clearer spacing around the work itself.
+                </p>
+                <div className="flex flex-wrap gap-3 pt-2">
+                  <span className="inline-flex items-center gap-2 rounded-full bg-secondary px-3 py-2 text-sm text-muted-foreground">
+                    <Sparkles className="h-4 w-4 text-primary" />
+                    Refined light system
+                  </span>
+                  <span className="inline-flex items-center gap-2 rounded-full bg-secondary px-3 py-2 text-sm text-muted-foreground">
+                    <ImageIcon className="h-4 w-4 text-primary" />
+                    Gallery-first browsing
+                  </span>
+                </div>
+              </div>
+
+              <div className="grid gap-4 md:grid-cols-[0.82fr_1.18fr]">
+                <div className="surface-muted rounded-[28px] border border-border/75 p-5">
+                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                    Queue state
+                  </p>
+                  <div className="mt-5 space-y-3">
+                    {[
+                      "12 files prepared",
+                      "1 Drive source ready",
+                      "Clustering status visible",
+                    ].map((item) => (
+                      <div
+                        key={item}
+                        className="flex items-center gap-3 rounded-2xl border border-border/70 bg-background/82 px-4 py-3 text-sm text-foreground"
+                      >
+                        <CheckCircle2 className="h-4 w-4 text-primary" />
+                        {item}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  {previewPeople.map((person) => (
+                    <MediaTile
+                      key={`${person.title}-preview`}
+                      title={person.title}
+                      subtitle={person.subtitle}
+                      fallbackLabel={person.fallbackLabel}
+                    />
+                  ))}
+                  <Card className="surface-panel p-0 sm:col-span-2">
+                    <CardContent className="grid gap-3 p-5 sm:grid-cols-3">
+                      {[
+                        ["Uploads", "214"],
+                        ["Clusters", "28"],
+                        ["Ungrouped", "7"],
+                      ].map(([label, value]) => (
+                        <div
+                          key={label}
+                          className="rounded-2xl border border-border/75 bg-background/85 px-4 py-4"
+                        >
+                          <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">
+                            {label}
+                          </p>
+                          <p className="mt-2 text-2xl font-semibold tracking-[-0.04em] text-foreground">
+                            {value}
+                          </p>
+                        </div>
+                      ))}
+                    </CardContent>
+                  </Card>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section className="surface-panel rounded-[36px] border-border/75">
+            <div className="flex flex-col gap-6 p-6 sm:p-8 lg:flex-row lg:items-end lg:justify-between">
+              <div className="max-w-2xl space-y-3">
+                <span className="inline-flex rounded-full border border-border/80 bg-background/85 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
+                  Ready when you are
+                </span>
+                <h2 className="font-display text-4xl leading-[0.94] tracking-[-0.05em] text-foreground sm:text-5xl">
+                  Turn a loose photo archive into a people workspace.
+                </h2>
+                <p className="text-sm leading-7 text-muted-foreground sm:text-base">
+                  Keep the existing backend flow, but give the front end the
+                  polish and clarity it needs for real everyday use.
+                </p>
+              </div>
+              <Button asChild size="lg">
+                <Link href={primaryHref}>
+                  {isLoggedIn ? "Open dashboard" : "Create your account"}
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              </Button>
+            </div>
+          </section>
+        </main>
+
+        <footer className="border-t border-border/80 pt-6 text-sm text-muted-foreground">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <BrandLockup href="/" compact subtitle="Photo grouping workspace" />
+            <p>Built for clean upload, processing, and people review workflows.</p>
           </div>
-          <p className="text-center text-xs text-white/40">
-            Made with ❤️ by Sujal Shrestha
-          </p>
-        </div>
-      </footer>
+        </footer>
+      </div>
     </div>
   );
 }
