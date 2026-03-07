@@ -184,9 +184,6 @@ export default function LandingPage() {
                   <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_oklch(0.99_0.004_78/0.28),transparent_42%)]" />
                   <div className="absolute inset-0 bg-[linear-gradient(180deg,oklch(0.989_0.004_78/0.16),oklch(0.989_0.004_78/0.06)_44%,oklch(0.989_0.004_78/0.24))]" />
                   <div className="absolute inset-x-0 bottom-0 h-28 bg-[linear-gradient(180deg,transparent,oklch(0.986_0.006_78/0.78))]" />
-                  <div className="absolute left-5 top-5 rounded-full border border-border/70 bg-background/82 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-                    Hand-drawn atmosphere
-                  </div>
                 </div>
 
                 <div className="relative ml-15 inset-x-4 bottom-4 z-10 sm:inset-x-6 sm:bottom-6 lg:right-6 lg:left-auto lg:w-[86%]">
