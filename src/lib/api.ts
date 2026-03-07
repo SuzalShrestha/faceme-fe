@@ -1,4 +1,5 @@
 const BASE = "";
+const GOOGLE_OAUTH_PATH = "/api/auth/oauth/google";
 
 export class UnauthorizedError extends Error {
   constructor() {
@@ -39,6 +40,22 @@ export interface AuthUser {
   id: number;
   email: string;
   name: string;
+}
+
+export function getGoogleOAuthUrl() {
+  if (typeof window === "undefined") {
+    return `${BASE}${GOOGLE_OAUTH_PATH}`;
+  }
+
+  return new URL(`${BASE}${GOOGLE_OAUTH_PATH}`, window.location.origin).toString();
+}
+
+export function startGoogleOAuth() {
+  if (typeof window === "undefined") {
+    throw new Error("Google OAuth flow can only start in the browser");
+  }
+
+  window.location.href = getGoogleOAuthUrl();
 }
 
 export async function register(

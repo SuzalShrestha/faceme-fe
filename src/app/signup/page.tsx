@@ -12,6 +12,7 @@ import { Label } from "@/components/ui/label";
 import { StatusBanner } from "@/components/ui/status-banner";
 import { useAuth } from "@/lib/auth-context";
 import { register } from "@/lib/api";
+import { GoogleOAuthButton } from "@/components/auth/google-oauth-button";
 
 const highlights = [
   {
@@ -73,7 +74,20 @@ export default function SignUpPage() {
         </p>
       }
     >
-      <form onSubmit={handleSubmit} className="space-y-5">
+      <form onSubmit={handleSubmit} className="space-y-6">
+        <div className="space-y-4">
+          <GoogleOAuthButton
+            disabled={loading}
+            onError={setError}
+            label="Sign up with Google"
+          />
+          <div className="flex items-center gap-3 text-xs uppercase tracking-[0.2em] text-muted-foreground">
+            <div className="h-px flex-1 bg-border/80" />
+            <span className="px-1">or</span>
+            <div className="h-px flex-1 bg-border/80" />
+          </div>
+        </div>
+
         <div className="space-y-2">
           <Label htmlFor="name">Full name</Label>
           <Input
