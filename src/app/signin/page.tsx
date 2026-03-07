@@ -15,16 +15,13 @@ import { login } from "@/lib/api";
 
 const highlights = [
   {
-    title: "Focused review surfaces",
-    description: "Move straight from uploads to clusters without leaving the workspace.",
+    title: "Uploads",
   },
   {
-    title: "Readable progress states",
-    description: "See uploads, processing, and results in one consistent visual flow.",
+    title: "Clusters",
   },
   {
-    title: "Professional by default",
-    description: "A calmer interface with the same backend behavior you already rely on.",
+    title: "Source images",
   },
 ];
 
@@ -55,11 +52,11 @@ export default function SignInPage() {
   return (
     <AuthShell
       panelEyebrow="Sign in"
-      panelTitle="Step back into a calmer photo workflow."
-      panelDescription="Resume where you left off: upload a new batch, review people clusters, and keep the library moving without friction."
+      panelTitle="Return to your photo workspace."
+      panelDescription="Sign in to upload, review clusters, and keep the library moving."
       highlights={highlights}
       formTitle="Welcome back"
-      formDescription="Use your account to continue reviewing uploads, clusters, and source images."
+      formDescription="Use your account to continue."
       footer={
         <p className="text-sm text-muted-foreground">
           Don&apos;t have an account?{" "}
@@ -116,7 +113,7 @@ export default function SignInPage() {
           {loading ? (
             <>
               <Loader2 className="h-4 w-4 animate-spin" />
-              Signing in...
+              Signing in
             </>
           ) : (
             "Sign in"

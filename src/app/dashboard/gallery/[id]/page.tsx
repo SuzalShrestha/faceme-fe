@@ -127,7 +127,7 @@ export default function ClusterDetailPage() {
       <EmptyState
         icon={Users}
         title="Cluster not found"
-        description="The requested cluster could not be loaded. Go back to the gallery and choose another person."
+        description="Go back to the gallery and choose another cluster."
         action={
           <Button onClick={() => router.push("/dashboard/gallery")}>
             Back to gallery
@@ -159,7 +159,7 @@ export default function ClusterDetailPage() {
                       value={labelName}
                       onChange={(e) => setLabelName(e.target.value)}
                       onKeyDown={handleKeyDown}
-                      placeholder="Enter a cluster name"
+                      placeholder="Enter a name"
                       autoFocus
                     />
                     <div className="flex gap-2">
@@ -212,9 +212,7 @@ export default function ClusterDetailPage() {
                     </Button>
                   </div>
                   <p className="max-w-xl text-sm leading-7 text-muted-foreground sm:text-base">
-                    Review the source images attached to this cluster, update
-                    the person label, and keep the library legible for the next
-                    pass.
+                    Rename the cluster and review its source images.
                   </p>
                 </div>
               )}
@@ -251,8 +249,7 @@ export default function ClusterDetailPage() {
       <section className="space-y-6">
         <SectionHeader
           eyebrow="Source images"
-          title="Every image attached to this person cluster."
-          description="Hover cards to inspect filenames while keeping the overall scan fast and readable."
+          title="Source images"
         />
 
         <div className="columns-1 gap-4 sm:columns-2 xl:columns-3 2xl:columns-4">

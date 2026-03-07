@@ -32,24 +32,6 @@ import {
 
 type Stage = "idle" | "uploading" | "pipeline" | "done" | "error";
 
-const workflowSteps = [
-  {
-    step: "01",
-    title: "Choose sources",
-    description: "Add files from your device or queue a shared Drive link.",
-  },
-  {
-    step: "02",
-    title: "Process in the background",
-    description: "The page keeps upload and clustering status visible as the job runs.",
-  },
-  {
-    step: "03",
-    title: "Move into review",
-    description: "Open the gallery when the pipeline is done and start naming clusters.",
-  },
-];
-
 function sleep(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
@@ -67,7 +49,7 @@ export default function UploadPage() {
   const [driveUrl, setDriveUrl] = useState("");
   const [stage, setStage] = useState<Stage>("idle");
   const [progress, setProgress] = useState(0);
-  const [status, setStatus] = useState("Ready to prepare a new batch.");
+  const [status, setStatus] = useState("Ready to upload.");
   const [error, setError] = useState("");
   const abortRef = useRef(false);
 
@@ -89,7 +71,7 @@ export default function UploadPage() {
       if (job.status === "completed") {
         const result = job.result;
         setStatus(
-          `Detected ${result.faces_detected ?? 0} faces in ${result.images_processed ?? 0} images and grouped them into ${result.total_clusters ?? 0} people.`
+          `${result.faces_detected ?? 0} faces in ${result.images_processed ?? 0} images across ${result.total_clusters ?? 0} clusters.`
         );
         setStage("done");
         return;
@@ -105,7 +87,7 @@ export default function UploadPage() {
 
   const run = async () => {
     if (!files.length && !driveUrl.trim()) {
-      setError("Add at least one file or provide a Google Drive link.");
+      setError("Add a file or a Google Drive link.");
       return;
     }
 
@@ -116,22 +98,22 @@ export default function UploadPage() {
     try {
       setStage("uploading");
       setProgress(5);
-      setStatus("Preparing upload targets...");
+      setStatus("Preparing upload...");
 
       if (files.length) {
         const targets = await initiateUploads(files);
-        setStatus("Uploading selected files...");
+        setStatus("Uploading files...");
         await Promise.all(
           targets.map((target, index) => uploadToTarget(files[index], target))
         );
         setProgress(36);
-        setStatus("Finalizing uploaded files...");
+        setStatus("Finalizing files...");
         const uploadResult = await completeUploads(targets);
         imageIds.push(...uploadResult.image_ids);
       }
 
       if (driveUrl.trim()) {
-        setStatus("Importing from Google Drive...");
+        setStatus("Importing from Drive...");
         setProgress(Math.max(progress, 20));
         const driveResult = await importDrive(driveUrl.trim());
         imageIds.push(...driveResult.image_ids);
@@ -139,14 +121,14 @@ export default function UploadPage() {
 
       setStage("pipeline");
       setProgress(28);
-      setStatus("Starting face detection and clustering...");
+      setStatus("Starting pipeline...");
       const { job_id } = await startPipeline(imageIds);
       await pollJob(job_id);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong");
       setStage("error");
       setProgress(0);
-      setStatus("The batch could not be completed.");
+      setStatus("Batch failed.");
     }
   };
 
@@ -156,7 +138,7 @@ export default function UploadPage() {
     setDriveUrl("");
     setStage("idle");
     setProgress(0);
-    setStatus("Ready to prepare a new batch.");
+    setStatus("Ready to upload.");
     setError("");
   };
 
@@ -168,8 +150,8 @@ export default function UploadPage() {
     <div className="space-y-8">
       <SectionHeader
         eyebrow="Upload workspace"
-        title="Prepare a batch and keep the processing story visible."
-        description="Device uploads and Drive imports now live alongside a clearer queue, more readable progress, and a cleaner handoff into review."
+        title="Upload a batch"
+        description="Add files or a Drive link, then start processing."
         action={
           <div className="flex flex-wrap gap-2">
             <span className="rounded-full bg-secondary px-3 py-2 text-sm text-muted-foreground">
@@ -182,26 +164,6 @@ export default function UploadPage() {
         }
       />
 
-      <div className="grid gap-4 lg:grid-cols-3">
-        {workflowSteps.map((item) => (
-          <Card key={item.step} className="surface-panel p-0">
-            <CardContent className="space-y-4 p-5">
-              <span className="text-xs font-semibold uppercase tracking-[0.22em] text-muted-foreground">
-                {item.step}
-              </span>
-              <div className="space-y-2">
-                <h3 className="text-lg font-semibold tracking-[-0.03em] text-foreground">
-                  {item.title}
-                </h3>
-                <p className="text-sm leading-7 text-muted-foreground">
-                  {item.description}
-                </p>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-
       <div className="grid gap-6 xl:grid-cols-[1.04fr_0.96fr]">
         <div className="space-y-6">
           <Card className="surface-panel p-0">
@@ -210,9 +172,8 @@ export default function UploadPage() {
                 <Upload className="h-5 w-5 text-primary" />
                 Upload from device
               </CardTitle>
-              <p className="text-sm leading-7 text-muted-foreground">
-                Add one file or an entire batch. The queue on the right updates
-                immediately.
+              <p className="text-sm leading-6 text-muted-foreground">
+                Add one file or a full batch.
               </p>
             </CardHeader>
             <CardContent className="p-6">
@@ -226,9 +187,8 @@ export default function UploadPage() {
                 <CloudDownload className="h-5 w-5 text-primary" />
                 Import from Google Drive
               </CardTitle>
-              <p className="text-sm leading-7 text-muted-foreground">
-                Paste a shared file or folder link. It will join the same batch
-                and processing flow.
+              <p className="text-sm leading-6 text-muted-foreground">
+                Paste a shared file or folder link.
               </p>
             </CardHeader>
             <CardContent className="space-y-3 p-6">
@@ -242,9 +202,8 @@ export default function UploadPage() {
                 onChange={(e) => setDriveUrl(e.target.value)}
                 disabled={busy}
               />
-              <p className="text-sm leading-7 text-muted-foreground">
-                Make sure the link is shared with &ldquo;Anyone with the
-                link&rdquo; so the backend can fetch it.
+              <p className="text-sm leading-6 text-muted-foreground">
+                Use a link shared with &ldquo;Anyone with the link&rdquo;.
               </p>
             </CardContent>
           </Card>
@@ -258,9 +217,8 @@ export default function UploadPage() {
                   <FolderInput className="h-5 w-5 text-primary" />
                   Batch queue
                 </CardTitle>
-                <p className="text-sm leading-7 text-muted-foreground">
-                  Review everything that will be included before you start the
-                  pipeline.
+                <p className="text-sm leading-6 text-muted-foreground">
+                  Review what will be included.
                 </p>
               </div>
               <span className="rounded-full bg-secondary px-3 py-2 text-sm text-muted-foreground">
@@ -303,11 +261,10 @@ export default function UploadPage() {
               ) : (
                 <div className="rounded-[24px] border border-dashed border-border/80 bg-secondary/45 px-5 py-10 text-center">
                   <p className="text-lg font-semibold tracking-[-0.03em] text-foreground">
-                    No local files selected yet
+                    No files yet
                   </p>
-                  <p className="mt-2 text-sm leading-7 text-muted-foreground">
-                    Drop images into the device panel or add a Drive source to
-                    build the next batch.
+                  <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                    Add files or a Drive link to build this batch.
                   </p>
                 </div>
               )}
@@ -329,9 +286,8 @@ export default function UploadPage() {
                 <Sparkles className="h-5 w-5 text-primary" />
                 Processing status
               </CardTitle>
-              <p className="text-sm leading-7 text-muted-foreground">
-                Keep an eye on progress here, then jump directly to the gallery
-                when the job is done.
+              <p className="text-sm leading-6 text-muted-foreground">
+                Follow progress here, then open the gallery.
               </p>
             </CardHeader>
 
@@ -352,7 +308,7 @@ export default function UploadPage() {
               ) : (
                 <StatusBanner
                   icon={busy ? Loader2 : Sparkles}
-                  title={busy ? "Processing in progress" : "Ready to start"}
+                  title={busy ? "Processing" : "Ready"}
                   description={status}
                   tone="neutral"
                   className={busy ? "[&_svg]:animate-spin" : ""}
@@ -373,7 +329,7 @@ export default function UploadPage() {
                 {stage === "done" ? (
                   <>
                     <Button variant="outline" onClick={reset}>
-                      Prepare another batch
+                      New batch
                     </Button>
                     <Button asChild>
                       <Link href="/dashboard/gallery">Open gallery</Link>
@@ -388,12 +344,12 @@ export default function UploadPage() {
                     {busy ? (
                       <>
                         <Loader2 className="h-4 w-4 animate-spin" />
-                        Processing...
+                        Processing
                       </>
                     ) : (
                       <>
                         <Sparkles className="h-4 w-4" />
-                        Start processing
+                        Start
                       </>
                     )}
                   </Button>

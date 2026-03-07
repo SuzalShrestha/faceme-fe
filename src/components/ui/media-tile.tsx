@@ -34,7 +34,7 @@ function MediaTile({
   const content = (
     <Card
       className={cn(
-        "surface-panel group gap-0 overflow-hidden p-0 transition duration-200 hover:-translate-y-1 hover:shadow-[0_28px_54px_-32px_oklch(0.28_0.025_248/0.32)]",
+        "surface-panel group gap-0 overflow-hidden p-0 transition duration-200 hover:border-border",
         className
       )}
     >
@@ -43,7 +43,7 @@ function MediaTile({
           <img
             src={imageUrl}
             alt={title}
-            className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
+            className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.015]"
             loading="lazy"
           />
         ) : (
@@ -58,12 +58,12 @@ function MediaTile({
           </div>
         )}
       </div>
-      <div className="space-y-1 px-4 py-4">
+      <div className="space-y-1 px-4 py-3.5">
         <p className="truncate text-sm font-semibold tracking-[-0.01em] text-foreground">
           {title}
         </p>
         {subtitle ? (
-          <p className="text-sm text-muted-foreground">{subtitle}</p>
+          <p className="text-xs leading-5 text-muted-foreground">{subtitle}</p>
         ) : null}
       </div>
     </Card>

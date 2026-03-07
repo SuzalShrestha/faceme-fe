@@ -15,7 +15,7 @@ interface StatusBannerProps {
 
 const toneClasses = {
   neutral:
-    "border-border/80 bg-secondary/70 text-foreground",
+    "border-border/80 bg-secondary/60 text-foreground",
   success:
     "border-emerald-200/70 bg-emerald-50 text-emerald-900 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-100",
   error:
@@ -33,19 +33,19 @@ function StatusBanner({
   return (
     <div
       className={cn(
-        "flex flex-col gap-4 rounded-2xl border px-4 py-4 sm:flex-row sm:items-start sm:justify-between",
+        "flex flex-col gap-3 rounded-2xl border px-4 py-3.5 sm:flex-row sm:items-start sm:justify-between",
         toneClasses[tone],
         className
       )}
     >
       <div className="flex items-start gap-3">
-        <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl bg-background/70">
+        <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-xl bg-background/70">
           <Icon className="h-4 w-4" />
         </span>
-        <div className="space-y-1">
+        <div className="space-y-0.5">
           <p className="text-sm font-semibold tracking-[-0.01em]">{title}</p>
           {description ? (
-            <p className="text-sm leading-6 opacity-80">
+            <p className="text-sm leading-5 opacity-80">
               {description}
             </p>
           ) : null}

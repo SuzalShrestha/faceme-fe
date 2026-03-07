@@ -15,16 +15,13 @@ import { register } from "@/lib/api";
 
 const highlights = [
   {
-    title: "Upload and review quickly",
-    description: "Start with a new batch and move straight into a readable dashboard.",
+    title: "Upload",
   },
   {
-    title: "One design system end to end",
-    description: "The public experience and the product workspace now speak the same language.",
+    title: "Review",
   },
   {
-    title: "Built around real operations",
-    description: "Storage, background jobs, and clustering stay exactly as they are behind the scenes.",
+    title: "Organize",
   },
 ];
 
@@ -62,11 +59,11 @@ export default function SignUpPage() {
   return (
     <AuthShell
       panelEyebrow="Create account"
-      panelTitle="Bring a new library into a cleaner review flow."
-      panelDescription="Create an account to start uploading batches, processing faces in the background, and browsing people in a more polished workspace."
+      panelTitle="Set up your workspace."
+      panelDescription="Create an account to start uploading and reviewing your library."
       highlights={highlights}
-      formTitle="Create your account"
-      formDescription="Set up your workspace and start organizing your photo library with a calmer review experience."
+      formTitle="Create account"
+      formDescription="Start with a new workspace."
       footer={
         <p className="text-sm text-muted-foreground">
           Already have an account?{" "}
@@ -135,7 +132,7 @@ export default function SignUpPage() {
           {loading ? (
             <>
               <Loader2 className="h-4 w-4 animate-spin" />
-              Creating account...
+              Creating account
             </>
           ) : (
             "Create account"

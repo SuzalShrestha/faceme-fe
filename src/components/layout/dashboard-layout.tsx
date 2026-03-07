@@ -9,11 +9,11 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
-  Sparkles,
   UploadCloud,
 } from "lucide-react"
 
 import { BrandLockup } from "@/components/brand/brand-lockup"
+import { CreatorSignature } from "@/components/brand/creator-signature"
 import { cn } from "@/lib/utils"
 import { useAuth } from "@/lib/auth-context"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
@@ -43,19 +43,16 @@ const sidebarNavItems = [
     title: "Overview",
     href: "/dashboard",
     icon: LayoutDashboard,
-    description: "Library snapshot",
   },
   {
     title: "Upload",
     href: "/dashboard/upload",
     icon: UploadCloud,
-    description: "Bring in a new batch",
   },
   {
     title: "Gallery",
     href: "/dashboard/gallery",
     icon: Images,
-    description: "Browse people",
   },
 ]
 
@@ -64,30 +61,30 @@ function getPageMeta(pathname: string) {
     return {
       eyebrow: "Cluster detail",
       title: "Person review",
-      description: "Inspect source images and rename the cluster in place.",
+      description: "Review source images and rename the cluster.",
     }
   }
 
   if (pathname === "/dashboard/upload") {
     return {
       eyebrow: "Upload workspace",
-      title: "Ingest and process",
-      description: "Queue files, monitor progress, and move into review without leaving the page.",
+      title: "Upload",
+      description: "Add files or a Drive link, then start processing.",
     }
   }
 
   if (pathname === "/dashboard/gallery") {
     return {
       eyebrow: "People library",
-      title: "Browse clusters",
-      description: "Search the identified people and jump straight to their source images.",
+      title: "Gallery",
+      description: "Search people and open a cluster.",
     }
   }
 
   return {
     eyebrow: "Overview",
     title: "Workspace",
-    description: "Track what has been uploaded, processed, and prepared for review.",
+    description: "Recent activity and people.",
   }
 }
 
@@ -100,7 +97,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
   return (
     <div className="min-h-screen px-3 py-3 sm:px-4">
       <div className="mx-auto flex max-w-[1560px] gap-4 lg:gap-6">
-        <aside className="hidden w-72 shrink-0 lg:block">
+        <aside className="hidden w-64 shrink-0 lg:block">
           <div className="surface-panel sticky top-3 flex h-[calc(100vh-1.5rem)] flex-col rounded-[32px] p-4">
             <div className="px-2 pt-2">
               <BrandLockup href="/dashboard" subtitle="Photo grouping workspace" />
@@ -117,16 +114,16 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
                     key={item.href}
                     href={item.href}
                     className={cn(
-                      "group rounded-[24px] px-4 py-4 transition",
+                      "group rounded-[24px] px-4 py-3.5 transition",
                       active
                         ? "bg-sidebar-primary text-sidebar-primary-foreground shadow-[0_20px_40px_-28px_oklch(0.54_0.08_199/0.8)]"
                         : "text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
                     )}
                   >
-                    <div className="flex items-start gap-3">
+                    <div className="flex items-center gap-3">
                       <span
                         className={cn(
-                          "mt-0.5 flex size-10 items-center justify-center rounded-2xl transition",
+                          "flex size-10 items-center justify-center rounded-2xl transition",
                           active
                             ? "bg-white/16 text-sidebar-primary-foreground"
                             : "bg-background/85 text-primary group-hover:bg-background"
@@ -134,46 +131,16 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
                       >
                         <item.icon className="h-4 w-4" />
                       </span>
-                      <div className="space-y-1">
-                        <p className="text-sm font-semibold tracking-[-0.02em]">
-                          {item.title}
-                        </p>
-                        <p
-                          className={cn(
-                            "text-xs leading-5",
-                            active ? "text-sidebar-primary-foreground/72" : "text-muted-foreground"
-                          )}
-                        >
-                          {item.description}
-                        </p>
-                      </div>
+                      <p className="text-sm font-semibold tracking-[-0.02em]">
+                        {item.title}
+                      </p>
                     </div>
                   </Link>
                 )
               })}
             </nav>
 
-            <div className="mt-auto space-y-3">
-              <div className="rounded-[26px] border border-border/75 bg-background/80 p-4">
-                <div className="flex items-start gap-3">
-                  <span className="mt-0.5 flex size-10 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-                    <Sparkles className="h-4 w-4" />
-                  </span>
-                  <div className="space-y-2">
-                    <p className="text-sm font-semibold tracking-[-0.02em] text-foreground">
-                      Ready for another batch?
-                    </p>
-                    <p className="text-sm leading-6 text-muted-foreground">
-                      Add new photos and keep the people library current without
-                      disrupting the existing review flow.
-                    </p>
-                  </div>
-                </div>
-                <Button asChild className="mt-4 w-full">
-                  <Link href="/dashboard/upload">Upload photos</Link>
-                </Button>
-              </div>
-
+            <div className="mt-auto">
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button
@@ -237,24 +204,19 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
                             href={item.href}
                             onClick={() => setIsMobileOpen(false)}
                             className={cn(
-                              "rounded-[22px] px-4 py-4 transition",
+                              "rounded-[22px] px-4 py-3.5 transition",
                               active
                                 ? "bg-sidebar-primary text-sidebar-primary-foreground"
                                 : "text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
                             )}
                           >
-                            <div className="flex items-start gap-3">
+                            <div className="flex items-center gap-3">
                               <span className="mt-0.5 flex size-10 items-center justify-center rounded-2xl bg-background/90 text-primary">
                                 <item.icon className="h-4 w-4" />
                               </span>
-                              <div className="space-y-1">
-                                <p className="text-sm font-semibold tracking-[-0.02em]">
-                                  {item.title}
-                                </p>
-                                <p className="text-xs leading-5 opacity-75">
-                                  {item.description}
-                                </p>
-                              </div>
+                              <p className="text-sm font-semibold tracking-[-0.02em]">
+                                {item.title}
+                              </p>
                             </div>
                           </Link>
                         )
@@ -300,7 +262,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
 
           <div className="surface-panel flex min-h-[calc(100vh-1.5rem)] flex-1 flex-col rounded-[32px]">
             <div className="flex flex-col gap-4 border-b border-border/75 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-7">
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 <p className="text-xs font-semibold uppercase tracking-[0.22em] text-muted-foreground">
                   {pageMeta.eyebrow}
                 </p>
@@ -308,9 +270,11 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
                   <h1 className="text-2xl font-semibold tracking-[-0.04em] text-foreground sm:text-3xl">
                     {pageMeta.title}
                   </h1>
-                  <p className="mt-1 max-w-2xl text-sm leading-6 text-muted-foreground">
-                    {pageMeta.description}
-                  </p>
+                  {pageMeta.description ? (
+                    <p className="mt-1 max-w-2xl text-sm leading-6 text-muted-foreground">
+                      {pageMeta.description}
+                    </p>
+                  ) : null}
                 </div>
               </div>
 
@@ -327,6 +291,10 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
             <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
               {children}
             </main>
+
+            <div className="border-t border-border/75 px-5 py-4 sm:px-7">
+              <CreatorSignature />
+            </div>
           </div>
         </div>
       </div>

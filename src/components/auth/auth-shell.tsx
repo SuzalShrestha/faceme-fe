@@ -3,11 +3,11 @@ import Link from "next/link"
 import { ArrowLeft } from "lucide-react"
 
 import { BrandLockup } from "@/components/brand/brand-lockup"
+import { CreatorSignature } from "@/components/brand/creator-signature"
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card"
 
 interface AuthHighlight {
   title: string
-  description: string
 }
 
 interface AuthShellProps {
@@ -43,34 +43,29 @@ function AuthShell({
               href="/"
               subtitle="Photo grouping workspace"
             />
-            <div className="max-w-xl space-y-6">
+            <div className="max-w-xl space-y-5">
               <span className="inline-flex rounded-full border border-border/80 bg-background/80 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
                 {panelEyebrow}
               </span>
-              <div className="space-y-4">
-                <h1 className="font-display text-6xl leading-[0.92] tracking-[-0.05em] text-foreground">
+              <div className="space-y-3">
+                <h1 className="font-display text-5xl leading-[0.92] tracking-[-0.05em] text-foreground">
                   {panelTitle}
                 </h1>
-                <p className="max-w-lg text-base leading-8 text-muted-foreground">
+                <p className="max-w-lg text-base leading-7 text-muted-foreground">
                   {panelDescription}
                 </p>
               </div>
             </div>
           </div>
 
-          <div className="grid gap-3">
+          <div className="flex flex-wrap gap-2">
             {highlights.map((highlight) => (
-              <div
+              <span
                 key={highlight.title}
-                className="rounded-[24px] border border-border/75 bg-background/78 px-5 py-4"
+                className="rounded-full border border-border/75 bg-background/78 px-3 py-1.5 text-sm text-muted-foreground"
               >
-                <p className="text-sm font-semibold tracking-[-0.02em] text-foreground">
-                  {highlight.title}
-                </p>
-                <p className="mt-1 text-sm leading-6 text-muted-foreground">
-                  {highlight.description}
-                </p>
-              </div>
+                {highlight.title}
+              </span>
             ))}
           </div>
         </aside>
@@ -88,11 +83,11 @@ function AuthShell({
             <Card className="surface-panel overflow-hidden border-border/75">
               <CardHeader className="space-y-6 px-7 pt-7 sm:px-8 sm:pt-8">
                 <BrandLockup href="/" compact subtitle="Photo grouping workspace" />
-                <div className="space-y-2">
-                  <h2 className="text-3xl font-semibold tracking-[-0.04em] text-foreground">
+                <div className="space-y-1.5">
+                  <h2 className="text-2xl font-semibold tracking-[-0.04em] text-foreground">
                     {formTitle}
                   </h2>
-                  <p className="text-sm leading-7 text-muted-foreground">
+                  <p className="text-sm leading-6 text-muted-foreground">
                     {formDescription}
                   </p>
                 </div>
@@ -102,6 +97,8 @@ function AuthShell({
                 {footer}
               </CardFooter>
             </Card>
+
+            <CreatorSignature className="justify-center px-1" />
           </div>
         </div>
       </div>

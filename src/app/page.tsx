@@ -1,20 +1,20 @@
 "use client";
 
 import { motion } from "framer-motion";
+import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
   CheckCircle2,
   CloudUpload,
   FolderKanban,
-  ImageIcon,
   ScanFace,
   ShieldCheck,
-  Sparkles,
   Users,
 } from "lucide-react";
 
 import { BrandLockup } from "@/components/brand/brand-lockup";
+import { CreatorSignature } from "@/components/brand/creator-signature";
 import { useAuth } from "@/lib/auth-context";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -35,25 +35,25 @@ const features = [
     icon: ScanFace,
     title: "Reliable face extraction",
     description:
-      "Upload original photos and let the processing pipeline extract crops and embeddings without changing your files.",
+      "Process original photos without changing the source files.",
   },
   {
     icon: Users,
     title: "People-first review",
     description:
-      "Browse clusters by person, inspect source images, and quickly rename the groups that matter.",
+      "Browse clusters, inspect images, and rename people in place.",
   },
   {
     icon: CloudUpload,
     title: "Flexible ingest",
     description:
-      "Start with direct uploads today and keep Drive import within the same review workflow when needed.",
+      "Use direct uploads or bring Drive into the same workflow.",
   },
   {
     icon: ShieldCheck,
     title: "Session-based access",
     description:
-      "Authenticated asset access and server-side sessions keep the review workspace focused and private.",
+      "Keep the review workspace private with authenticated access.",
   },
 ];
 
@@ -61,33 +61,28 @@ const steps = [
   {
     number: "01",
     title: "Bring in a batch",
-    description:
-      "Select images from your device or add a shared Drive link to queue an import.",
+    description: "Upload files or add a shared Drive link.",
   },
   {
     number: "02",
     title: "Process in the background",
-    description:
-      "Track upload progress, face detection, and clustering from one clean status surface.",
+    description: "Follow uploads, detection, and clustering in one place.",
   },
   {
     number: "03",
     title: "Review by person",
-    description:
-      "Open each cluster, rename it, and scan the source images without digging through folders.",
+    description: "Open clusters, rename them, and review source images.",
   },
 ];
 
 const proofPoints = [
-  "Cookie-based auth",
-  "Persistent background jobs",
+  "Session auth",
+  "Background jobs",
   "Local or Azure storage",
 ];
 
 const previewPeople = [
   { title: "Priya Rana", subtitle: "18 source images", fallbackLabel: "PR" },
-  { title: "Aarav Shah", subtitle: "11 source images", fallbackLabel: "AS" },
-  { title: "Team dinner", subtitle: "Ungrouped review", fallbackLabel: "TD" },
 ];
 
 export default function LandingPage() {
@@ -121,7 +116,7 @@ export default function LandingPage() {
         </motion.nav>
 
         <main className="space-y-24 pb-8 pt-10 lg:pt-16">
-          <section className="grid gap-10 lg:grid-cols-[1.02fr_0.98fr] lg:items-center">
+          <section className="grid gap-10 lg:grid-cols-[0.96fr_1.04fr] lg:items-center">
             <motion.div
               initial="hidden"
               animate="show"
@@ -130,16 +125,15 @@ export default function LandingPage() {
             >
               <div className="space-y-5">
                 <span className="inline-flex rounded-full border border-border/80 bg-background/90 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
-                  Calm tooling for face-heavy photo libraries
+                  Face review workspace
                 </span>
                 <div className="space-y-4">
                   <h1 className="font-display max-w-4xl text-5xl leading-[0.92] tracking-[-0.06em] text-foreground sm:text-6xl lg:text-7xl">
-                    Review every person in your library without the folder mess.
+                    Organize people across your photo library.
                   </h1>
                   <p className="max-w-2xl text-base leading-8 text-muted-foreground sm:text-lg">
-                    FaceMe turns a raw batch of photos into a clean people-review
-                    workspace. Upload, process, and browse clusters in one
-                    polished flow.
+                    Upload a batch, let FaceMe process it, and review clusters
+                    in one focused workspace.
                   </p>
                 </div>
               </div>
@@ -153,7 +147,7 @@ export default function LandingPage() {
                 </Button>
                 <Button asChild variant="outline" size="lg">
                   <Link href={isLoggedIn ? "/dashboard/gallery" : "/signin"}>
-                    {isLoggedIn ? "Browse gallery" : "View sign in"}
+                    {isLoggedIn ? "Open gallery" : "Sign in"}
                   </Link>
                 </Button>
               </div>
@@ -175,108 +169,101 @@ export default function LandingPage() {
               initial={{ opacity: 0, y: 28 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+              className="relative"
             >
-              <Card className="surface-panel noise-overlay overflow-hidden border-border/75 p-0">
-                <CardContent className="grid gap-6 p-5 sm:p-6">
-                  <div className="flex items-center justify-between rounded-[22px] border border-border/80 bg-background/90 px-4 py-3">
-                    <div>
-                      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-                        Workspace preview
-                      </p>
-                      <p className="mt-1 text-sm font-medium text-foreground">
-                        Processing and review in one place
-                      </p>
-                    </div>
-                    <span className="flex size-11 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-                      <FolderKanban className="h-5 w-5" />
-                    </span>
+              <div className="relative min-h-[36rem] rounded-[38px] border border-border/75 bg-[linear-gradient(180deg,oklch(0.995_0.004_78/0.96),oklch(0.976_0.009_78/0.92))] p-3 shadow-soft sm:min-h-[40rem] sm:p-5 lg:min-h-[42rem] lg:p-6">
+                <div className="relative h-[21rem] overflow-hidden rounded-[30px] border border-border/65 bg-[oklch(0.988_0.005_78/0.8)] sm:h-[24rem] lg:h-[27rem]">
+                  <Image
+                    src="/hero.jpg"
+                    alt="Hand-drawn illustration"
+                    fill
+                    priority
+                    sizes="(max-width: 1023px) 100vw, 46vw"
+                    className="object-cover object-center opacity-95 saturate-[0.82] sepia-[0.16] contrast-[0.98]"
+                  />
+                  <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_oklch(0.99_0.004_78/0.28),transparent_42%)]" />
+                  <div className="absolute inset-0 bg-[linear-gradient(180deg,oklch(0.989_0.004_78/0.16),oklch(0.989_0.004_78/0.06)_44%,oklch(0.989_0.004_78/0.24))]" />
+                  <div className="absolute inset-x-0 bottom-0 h-28 bg-[linear-gradient(180deg,transparent,oklch(0.986_0.006_78/0.78))]" />
+                  <div className="absolute left-5 top-5 rounded-full border border-border/70 bg-background/82 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+                    Hand-drawn atmosphere
                   </div>
+                </div>
 
-                  <div className="grid gap-4 sm:grid-cols-[1.1fr_0.9fr]">
-                    <div className="surface-muted rounded-[26px] border border-border/75 p-5">
-                      <div className="flex items-center justify-between">
+                <div className="relative ml-15 inset-x-4 bottom-4 z-10 sm:inset-x-6 sm:bottom-6 lg:right-6 lg:left-auto lg:w-[86%]">
+                  <Card className="surface-panel noise-overlay overflow-hidden border-border/75 p-0">
+                    <CardContent className="grid gap-6 p-5 sm:p-6">
+                      <div className="flex items-center justify-between rounded-[22px] border border-border/80 bg-background/90 px-4 py-3">
                         <div>
                           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-                            This week
+                            Workspace preview
                           </p>
-                          <p className="mt-2 text-4xl font-semibold tracking-[-0.05em] text-foreground">
-                            214
+                          <p className="mt-1 text-sm font-medium text-foreground">
+                            Processing and review in one place
                           </p>
                         </div>
-                        <span className="rounded-full bg-background/85 px-3 py-1 text-xs font-medium text-muted-foreground">
-                          photos indexed
+                        <span className="flex size-11 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+                          <FolderKanban className="h-5 w-5" />
                         </span>
                       </div>
-                      <div className="mt-5 grid gap-3 sm:grid-cols-2">
-                        <div className="rounded-2xl border border-border/70 bg-background/80 p-4">
-                          <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">
-                            People found
-                          </p>
-                          <p className="mt-2 text-2xl font-semibold tracking-[-0.04em] text-foreground">
-                            28
-                          </p>
+
+                      <div className="grid gap-4 sm:grid-cols-[1.1fr_0.9fr]">
+                        <div className="surface-muted rounded-[26px] border border-border/75 p-5">
+                          <div className="flex items-center justify-between">
+                            <div>
+                              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                                This week
+                              </p>
+                              <p className="mt-2 text-4xl font-semibold tracking-[-0.05em] text-foreground">
+                                214
+                              </p>
+                            </div>
+                            <span className="rounded-full bg-background/85 px-3 py-1 text-xs font-medium text-muted-foreground">
+                              photos indexed
+                            </span>
+                          </div>
+                          <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                            <div className="rounded-2xl border border-border/70 bg-background/80 p-4">
+                              <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">
+                                People found
+                              </p>
+                              <p className="mt-2 text-2xl font-semibold tracking-[-0.04em] text-foreground">
+                                28
+                              </p>
+                            </div>
+                            <div className="rounded-2xl border border-border/70 bg-background/80 p-4">
+                              <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">
+                                Review queue
+                              </p>
+                              <p className="mt-2 text-2xl font-semibold tracking-[-0.04em] text-foreground">
+                                7
+                              </p>
+                            </div>
+                          </div>
                         </div>
-                        <div className="rounded-2xl border border-border/70 bg-background/80 p-4">
-                          <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">
-                            Review queue
-                          </p>
-                          <p className="mt-2 text-2xl font-semibold tracking-[-0.04em] text-foreground">
-                            7
-                          </p>
+
+                        <div className="grid gap-3">
+                          {previewPeople.map((person) => (
+                            <MediaTile
+                              key={person.title}
+                              title={person.title}
+                              subtitle={person.subtitle}
+                              fallbackLabel={person.fallbackLabel}
+                              className="p-0"
+                            />
+                          ))}
                         </div>
                       </div>
-                    </div>
-
-                    <div className="grid gap-3">
-                      {previewPeople.map((person) => (
-                        <MediaTile
-                          key={person.title}
-                          title={person.title}
-                          subtitle={person.subtitle}
-                          fallbackLabel={person.fallbackLabel}
-                          className="p-0"
-                        />
-                      ))}
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
+                    </CardContent>
+                  </Card>
+                </div>
+              </div>
             </motion.div>
-          </section>
-
-          <section className="grid gap-4 rounded-[32px] border border-border/80 bg-background/70 p-5 shadow-soft sm:grid-cols-3 sm:p-6">
-            <div className="space-y-2">
-              <p className="text-xs font-semibold uppercase tracking-[0.22em] text-muted-foreground">
-                Designed for review
-              </p>
-              <p className="text-sm leading-7 text-muted-foreground">
-                A calmer interface for event archives, team libraries, and any
-                photo set where people are the main organizing principle.
-              </p>
-            </div>
-            <div className="rounded-[24px] border border-border/80 bg-card/80 p-5">
-              <p className="text-3xl font-semibold tracking-[-0.04em] text-foreground">
-                3
-              </p>
-              <p className="mt-2 text-sm text-muted-foreground">
-                focused workflow stages from ingest to review
-              </p>
-            </div>
-            <div className="rounded-[24px] border border-border/80 bg-card/80 p-5">
-              <p className="text-3xl font-semibold tracking-[-0.04em] text-foreground">
-                1
-              </p>
-              <p className="mt-2 text-sm text-muted-foreground">
-                consistent workspace for uploads, clusters, and source images
-              </p>
-            </div>
           </section>
 
           <section className="space-y-8">
             <SectionHeader
               eyebrow="Workflow"
-              title="A product story built around one clear review loop."
-              description="The experience stays intentionally simple: bring in a batch, let the backend process it, then review people instead of raw directories."
+              title="A simple review loop."
             />
             <div className="grid gap-4 lg:grid-cols-3">
               {steps.map((step) => (
@@ -301,9 +288,8 @@ export default function LandingPage() {
 
           <section className="space-y-8">
             <SectionHeader
-              eyebrow="Why it feels better"
-              title="Professional by design, not overloaded by default."
-              description="Every surface is tuned to help you move from raw uploads to readable clusters with less scanning, less friction, and better visual hierarchy."
+              eyebrow="Core features"
+              title="Built for upload, processing, and review."
             />
             <div className="grid gap-4 md:grid-cols-2">
               {features.map((feature) => (
@@ -333,23 +319,12 @@ export default function LandingPage() {
                   Product preview
                 </span>
                 <h2 className="font-display text-4xl leading-[0.94] tracking-[-0.05em] text-foreground sm:text-5xl">
-                  See the same visual system from first click to final review.
+                  One interface from upload to review.
                 </h2>
                 <p className="text-sm leading-7 text-muted-foreground sm:text-base">
-                  The landing pages, auth flow, and dashboard all now share the
-                  same light-first language: editorial typography, quiet
-                  surfaces, and clearer spacing around the work itself.
+                  The landing page, auth flow, and dashboard share the same
+                  visual system and pace.
                 </p>
-                <div className="flex flex-wrap gap-3 pt-2">
-                  <span className="inline-flex items-center gap-2 rounded-full bg-secondary px-3 py-2 text-sm text-muted-foreground">
-                    <Sparkles className="h-4 w-4 text-primary" />
-                    Refined light system
-                  </span>
-                  <span className="inline-flex items-center gap-2 rounded-full bg-secondary px-3 py-2 text-sm text-muted-foreground">
-                    <ImageIcon className="h-4 w-4 text-primary" />
-                    Gallery-first browsing
-                  </span>
-                </div>
               </div>
 
               <div className="grid gap-4 md:grid-cols-[0.82fr_1.18fr]">
@@ -412,14 +387,14 @@ export default function LandingPage() {
             <div className="flex flex-col gap-6 p-6 sm:p-8 lg:flex-row lg:items-end lg:justify-between">
               <div className="max-w-2xl space-y-3">
                 <span className="inline-flex rounded-full border border-border/80 bg-background/85 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
-                  Ready when you are
+                  Get started
                 </span>
                 <h2 className="font-display text-4xl leading-[0.94] tracking-[-0.05em] text-foreground sm:text-5xl">
-                  Turn a loose photo archive into a people workspace.
+                  Open a cleaner workspace for face-heavy libraries.
                 </h2>
                 <p className="text-sm leading-7 text-muted-foreground sm:text-base">
-                  Keep the existing backend flow, but give the front end the
-                  polish and clarity it needs for real everyday use.
+                  Keep the existing backend flow, with a front end built for
+                  everyday use.
                 </p>
               </div>
               <Button asChild size="lg">
@@ -435,7 +410,7 @@ export default function LandingPage() {
         <footer className="border-t border-border/80 pt-6 text-sm text-muted-foreground">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <BrandLockup href="/" compact subtitle="Photo grouping workspace" />
-            <p>Built for clean upload, processing, and people review workflows.</p>
+            <CreatorSignature className="sm:justify-end" />
           </div>
         </footer>
       </div>

@@ -64,12 +64,12 @@ export function DropZone({ onFiles, disabled }: DropZoneProps) {
           <ImagePlus className="h-6 w-6" />
         )}
       </span>
-      <div className="mt-5 space-y-2">
-        <p className="text-lg font-semibold tracking-[-0.03em] text-foreground">
-          {dragging ? "Drop images to add them" : "Drag images here or click to browse"}
+      <div className="mt-5 space-y-1.5">
+        <p className="text-base font-semibold tracking-[-0.02em] text-foreground">
+          {dragging ? "Drop images to upload" : "Drag images here or click to upload"}
         </p>
-        <p className="max-w-md text-sm leading-7 text-muted-foreground">
-          JPG, PNG, and WebP are supported, with files up to 20 MB each.
+        <p className="max-w-md text-sm leading-6 text-muted-foreground">
+          JPG, PNG, and WebP up to 20 MB.
         </p>
       </div>
       <span className="mt-6 rounded-full border border-border/80 bg-background/85 px-4 py-2 text-sm font-medium text-foreground">

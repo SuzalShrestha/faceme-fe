@@ -5,12 +5,12 @@ import Link from "next/link";
 import { Search, Upload, Users } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
 import { MediaTile } from "@/components/ui/media-tile";
 import { SectionHeader } from "@/components/ui/section-header";
 import { Skeleton } from "@/components/ui/skeleton";
-import { StatCard } from "@/components/ui/stat-card";
 import { getClusters, type ClusterSummary } from "@/lib/api";
 
 function getInitials(label: string | null): string {
@@ -71,7 +71,7 @@ export default function GalleryPage() {
       <EmptyState
         icon={Users}
         title="No people found yet"
-        description="Upload a photo batch first, then come back here to browse the people clusters that were created."
+        description="Upload a batch first, then come back to browse clusters."
         action={
           <Button asChild>
             <Link href="/dashboard/upload">
@@ -88,14 +88,13 @@ export default function GalleryPage() {
     <div className="space-y-8">
       <SectionHeader
         eyebrow="People library"
-        title="Browse clusters with a cleaner, search-first review view."
-        description="Search by cluster name, scan representative images, and jump into the source-image detail view in one click."
+        title="People"
         action={
           <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
             <div className="relative min-w-[18rem]">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
-                placeholder="Search people..."
+                placeholder="Search people"
                 className="pl-10"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
@@ -108,32 +107,27 @@ export default function GalleryPage() {
         }
       />
 
-      <div className="grid gap-4 md:grid-cols-3">
-        <StatCard
-          icon={Users}
-          label="People found"
-          value={clusters.length}
-          helper="Named and unnamed clusters in the library"
-        />
-        <StatCard
-          icon={Search}
-          label="Visible now"
-          value={filteredClusters.length}
-          helper={deferredQuery ? `Filtered by "${deferredQuery}"` : "Showing the full cluster list"}
-        />
-        <StatCard
-          icon={Upload}
-          label="Next action"
-          value="Review"
-          helper="Open a cluster card to inspect source images"
-        />
-      </div>
+      <Card className="surface-panel p-0">
+        <CardContent className="flex flex-wrap items-center gap-3 p-4">
+          <span className="rounded-full bg-secondary px-3 py-2 text-sm text-muted-foreground">
+            {clusters.length} people
+          </span>
+          <span className="rounded-full bg-secondary px-3 py-2 text-sm text-muted-foreground">
+            {filteredClusters.length} visible
+          </span>
+          {deferredQuery ? (
+            <span className="rounded-full bg-secondary px-3 py-2 text-sm text-muted-foreground">
+              Filtered by &ldquo;{deferredQuery}&rdquo;
+            </span>
+          ) : null}
+        </CardContent>
+      </Card>
 
       {filteredClusters.length === 0 ? (
         <EmptyState
           icon={Search}
-          title="No clusters match your search"
-          description={`Try a different name or clear "${searchQuery}" to return to the full people library.`}
+          title="No matches"
+          description={`Try a different name or clear "${searchQuery}".`}
         />
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
