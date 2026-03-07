@@ -14,6 +14,8 @@ import {
   Cpu,
   Images,
   ArrowRight,
+  Linkedin,
+  Github,
 } from "lucide-react";
 
 /* ─── Animation presets ─── */
@@ -641,32 +643,57 @@ export default function LandingPage() {
               "linear-gradient(90deg, transparent 0%, oklch(1 0 0 / 0.06) 50%, transparent 100%)",
           }}
         />
-        <div className="mx-auto max-w-6xl flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-2.5">
-            <img
-              src="/face-me-logo.png"
-              alt="Face Me"
-              className="w-7 h-7 rounded-md object-contain"
-            />
-            <span className="text-sm font-semibold text-white/60">
-              Face Me
-            </span>
+        <div className="mx-auto max-w-6xl flex flex-col gap-6">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="flex items-center gap-2.5">
+              <img
+                src="/face-me-logo.png"
+                alt="Face Me"
+                className="w-7 h-7 rounded-md object-contain"
+              />
+              <span className="text-sm font-semibold text-white/60">
+                Face Me
+              </span>
+            </div>
+            <nav className="flex items-center gap-6 text-xs text-white/30">
+              <Link
+                href="https://www.linkedin.com/in/shresthasujal"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-1.5 hover:text-white/60 transition-colors"
+                aria-label="LinkedIn"
+              >
+                <Linkedin className="w-4 h-4" />
+                LinkedIn
+              </Link>
+              <Link
+                href="https://github.com/suzalshrestha"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-1.5 hover:text-white/60 transition-colors"
+                aria-label="GitHub"
+              >
+                <Github className="w-4 h-4" />
+                GitHub
+              </Link>
+              <Link
+                href="/signin"
+                className="hover:text-white/60 transition-colors"
+              >
+                Sign In
+              </Link>
+              <Link
+                href="/signup"
+                className="hover:text-white/60 transition-colors"
+              >
+                Sign Up
+              </Link>
+              <span>&copy; {new Date().getFullYear()} Face-Me</span>
+            </nav>
           </div>
-          <nav className="flex items-center gap-6 text-xs text-white/30">
-            <Link
-              href="/signin"
-              className="hover:text-white/60 transition-colors"
-            >
-              Sign In
-            </Link>
-            <Link
-              href="/signup"
-              className="hover:text-white/60 transition-colors"
-            >
-              Sign Up
-            </Link>
-            <span>&copy; {new Date().getFullYear()} Face-Me</span>
-          </nav>
+          <p className="text-center text-xs text-white/40">
+            Made with ❤️ by Sujal Shrestha
+          </p>
         </div>
       </footer>
     </div>
